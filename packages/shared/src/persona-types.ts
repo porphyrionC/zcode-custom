@@ -1,0 +1,76 @@
+import { z } from "zod";
+
+/**
+ * 角色（Persona）：会话可绑定的附加身份提示词。
+ *
+ * 设计（移植自 Deva 的 personas 层）：
+ * - 身份 = 文件名 id（恒定），显示名 = frontmatter name（可改）。
+ * - 会话创建时一次性绑定 personaId，之后不改写；绑定失效时读取方回落默认角色。
+ * - 角色只注入身份/语气/风格，不收窄任何工具；注入时恒带安全边界前言，
+ *   不得凌驾系统规范与安全底线。
+ */
+
+export const personaIdSchema = z
+  .string()
+  .regex(/^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/)
+  .refine((v) => v !== "." && v !== "..");
+
+export const PERSONA_KINDS = ["identity", "system_preset"] as const;
+export type PersonaKind = (typeof PERSONA_KINDS)[number];
+export const personaKindSchema = z.enum(PERSONA_KINDS);
+
+/**
+ * Built-in personas whose prompt is a complete agent preset, not an additive
+ * identity layer. These bypass the default identity/behavior stack and may
+ * bring role-scoped tools (DocInit) and project-memory policy.
+ */
+export const LUNA_PONYTAIL_PERSONA_ID = "luna-ponytail";
+export const SYSTEM_PERSONA_IDS = [LUNA_PONYTAIL_PERSONA_ID] as const;
+
+export function isSystemPresetPersonaId(id: string | undefined): boolean {
+  return id !== undefined && (SYSTEM_PERSONA_IDS as readonly string[]).includes(id);
+}
+
+export const personaMetaSchema = z.object({
+  /** 文件名（去 .md），稳定身份。 */
+  id: personaIdSchema,
+  /** 显示名（frontmatter name），可改。 */
+  name: z.string().min(1),
+  /** 专长，一句话。 */
+  description: z.string(),
+  /** 头像 spec（JSON 字符串：selections/colors/background）；空串 = 由 id 确定性生成。 */
+  avatar: z.string(),
+  /** 偏好模型引用 "providerId:modelId"；空串 = 跟随会话默认。 */
+  model: z.string(),
+  /** 正文 = 附加进系统提示词的身份/语气/风格；system_preset 时是完整预设正文。 */
+  prompt: z.string(),
+  /** 内置角色（种子）：界面不允许删除，提示词可跟随新版。 */
+  builtIn: z.boolean(),
+  /**
+   * identity = 普通附加身份；system_preset = 完整系统预设（替换默认身份/行为，
+   * 可带角色专属工具与记忆策略）。旧数据缺省按 identity 处理。
+   */
+  kind: personaKindSchema.optional(),
+});
+export type PersonaMeta = z.infer<typeof personaMetaSchema>;
+
+export interface PersonaUpsertInput {
+  /** 有 id → 覆盖该文件；无 id → 新建（据 name 生成稳定文件名 id）。 */
+  id?: string;
+  name: string;
+  description?: string;
+  /** 头像 spec（JSON 字符串）；省略 = 新建留空（由 id 生成）。 */
+  avatar?: string;
+  model?: string;
+  prompt?: string;
+}
+
+export interface PersonaListResult {
+  personas: PersonaMeta[];
+  /** 默认角色 id（绑定缺失/失效时的回落目标）。 */
+  defaultPersonaId: string;
+}
+
+export interface PersonaDeleteParams {
+  id: string;
+}
