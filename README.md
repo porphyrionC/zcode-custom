@@ -157,6 +157,7 @@ System presets replace the default identity/behavior; fixed safety and Harness s
 ## License and upstream
 
 - This repository keeps the original `LICENSE` and third-party notices.
+- Provenance and license inheritance: [SOURCE_PROVENANCE.md](SOURCE_PROVENANCE.md).
 - Base: ZCodium audit fork (<https://github.com/ZCodium-project/ZCodium>).
 - Upstream open source: <https://github.com/zai-org/ZCode>.
 - This is a private custom build and does not represent the official positions of upstream or ZCodium.

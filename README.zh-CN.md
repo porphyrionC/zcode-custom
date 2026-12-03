@@ -159,6 +159,7 @@ ELECTRON_BUILDER_BINARIES_MIRROR=https://registry.npmmirror.com/-/binary/electro
 ## 许可证与上游
 
 - 本仓库保留原项目的 `LICENSE` 与第三方声明。
+- 来源与许可证继承说明见 [SOURCE_PROVENANCE.md](SOURCE_PROVENANCE.md)。
 - 基座：ZCodium 审计分支（<https://github.com/ZCodium-project/ZCodium>）。
 - 上游开源：<https://github.com/zai-org/ZCode>。
 - 本仓库是私人定制构建，不代表上游或 ZCodium 官方立场。
