@@ -21,7 +21,7 @@ export function createHelpMenuActionHandlers({
       platform.openExternal(ZCODIUM_ISSUES_URL);
     },
     openProductDocs: () => {
-      // 审计版：产品文档入口指向 ZCodium 项目站点。
+      // 审计版：产品文档入口指向 Luna Code 项目站点。
       platform.openExternal(ZCODIUM_SITE_URL);
     },
     exportLogs: () => {

@@ -40,10 +40,10 @@ function writePersona(id: string, frontmatter: string[], prompt: string): void {
 
 describe("persona prompt snapshot", () => {
   it("forces the known system preset id even without a kind frontmatter field", () => {
-    writePersona("luna-ponytail", ['name: "ZCodium Luna"'], "# Luna body");
+    writePersona("luna-ponytail", ['name: "Luna Code Luna"'], "# Luna body");
     expect(readPersonaPromptSnapshot("luna-ponytail")).toEqual({
       id: "luna-ponytail",
-      name: "ZCodium Luna",
+      name: "Luna Code Luna",
       kind: "system_preset",
       prompt: "# Luna body",
     });
@@ -89,7 +89,7 @@ describe("persona prompt snapshot", () => {
   it("builds the full system preset branch from the on-disk Luna file", () => {
     writePersona(
       "luna-ponytail",
-      ['name: "ZCodium Luna"', 'kind: "system_preset"'],
+      ['name: "Luna Code Luna"', 'kind: "system_preset"'],
       "# Luna body\n\nKeep the workspace safe.",
     );
 

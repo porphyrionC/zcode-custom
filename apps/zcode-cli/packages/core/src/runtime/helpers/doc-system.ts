@@ -117,7 +117,7 @@ export async function initializeDocs(input: {
 }
 
 /**
- * First-turn bootstrap for the ZCodium Luna system preset. Creates only the
+ * First-turn bootstrap for the Luna Code Luna system preset. Creates only the
  * structural docs skeleton (directories, templates, index/registry) through the
  * host file-system port; README/AGENTS are intentionally left to the model.
  */

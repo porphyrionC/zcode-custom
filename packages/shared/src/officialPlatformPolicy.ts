@@ -1,4 +1,4 @@
-/** ZCodium 审计版：官方平台功能开关。
+/** Luna Code 审计版：官方平台功能开关。
  *
  * 每个仍在册的官方功能一个开关，默认全部关闭；关闭时应用不发起任何官方平台请求（凭证读取与网络请求前短路）。
  * 用户可以在设置的“官方服务”里单独开启需要的功能。
@@ -107,7 +107,7 @@ export function isOfficialPlatformEnabled(): boolean {
 export function assertOfficialServiceAvailable(key: OfficialServiceKey): void {
   if (!isOfficialServiceEnabled(key)) {
     throw new Error(
-      `ZCodium 默认不连接官方平台，此功能未开启。可在设置的“官方服务”里打开；反馈请访问 ${ZCODIUM_ISSUES_URL}`,
+      `Luna Code 默认不连接官方平台，此功能未开启。可在设置的“官方服务”里打开；反馈请访问 ${ZCODIUM_ISSUES_URL}`,
     );
   }
 }
@@ -118,12 +118,12 @@ export function isConversationShareAvailable(): boolean {
 }
 
 export function assertConversationShareRemoved(): void {
-  throw new Error(`对话分享已在 ZCodium 下线。反馈请访问 ${ZCODIUM_ISSUES_URL}`);
+  throw new Error(`对话分享已在 Luna Code 下线。反馈请访问 ${ZCODIUM_ISSUES_URL}`);
 }
 
 export const ZCODIUM_ISSUES_URL = "https://github.com/ZCodium-project/ZCodium/issues";
 
-/** ZCodium 项目站点：审计结论、发布说明与文档入口。 */
+/** Luna Code 项目站点：审计结论、发布说明与文档入口。 */
 export const ZCODIUM_SITE_URL = "https://zcodium-project.github.io/";
 
 /**
@@ -162,14 +162,14 @@ export function isOfficialServiceRemoved(
 /** 已下线功能：恒抛异常，与对话分享同构——不存在“开关打开后恢复”的路径。 */
 export function assertOfficialServiceRemoved(key: RemovedOfficialServiceKey): void {
   throw new Error(
-    `“${REMOVED_OFFICIAL_SERVICE_LABELS[key]}”功能已在 ZCodium 下线，无法再开启。反馈请访问 ${ZCODIUM_ISSUES_URL}`,
+    `“${REMOVED_OFFICIAL_SERVICE_LABELS[key]}”功能已在 Luna Code 下线，无法再开启。反馈请访问 ${ZCODIUM_ISSUES_URL}`,
   );
 }
 
 export function assertOfficialPlatformAvailable(): void {
   if (!isOfficialPlatformEnabled()) {
     throw new Error(
-      `ZCodium 默认不连接官方平台，此功能未开启。可在设置的“官方服务”里打开；反馈请访问 ${ZCODIUM_ISSUES_URL}`,
+      `Luna Code 默认不连接官方平台，此功能未开启。可在设置的“官方服务”里打开；反馈请访问 ${ZCODIUM_ISSUES_URL}`,
     );
   }
 }
@@ -303,15 +303,15 @@ export function assertOfficialPlatformAccessible(input: string | URL): void {
   const key = resolveOfficialServiceForUrl(input);
   if (key !== null && isRemovedOfficialServiceKey(key)) {
     throw new Error(
-      `“${REMOVED_OFFICIAL_SERVICE_LABELS[key]}”功能已在 ZCodium 下线，该官方平台地址不能访问。反馈请访问 ${ZCODIUM_ISSUES_URL}`,
+      `“${REMOVED_OFFICIAL_SERVICE_LABELS[key]}”功能已在 Luna Code 下线，该官方平台地址不能访问。反馈请访问 ${ZCODIUM_ISSUES_URL}`,
     );
   }
   if (key) {
     throw new Error(
-      `ZCodium 默认不连接官方平台，${key} 功能未开启。可在设置的“官方服务”里打开；反馈请访问 ${ZCODIUM_ISSUES_URL}`,
+      `Luna Code 默认不连接官方平台，${key} 功能未开启。可在设置的“官方服务”里打开；反馈请访问 ${ZCODIUM_ISSUES_URL}`,
     );
   }
   throw new Error(
-    `该官方平台地址在 ZCodium 已下线或未登记，不能访问。反馈请访问 ${ZCODIUM_ISSUES_URL}`,
+    `该官方平台地址在 Luna Code 已下线或未登记，不能访问。反馈请访问 ${ZCODIUM_ISSUES_URL}`,
   );
 }

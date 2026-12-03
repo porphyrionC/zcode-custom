@@ -25,7 +25,12 @@ export const personaKindSchema = z.enum(PERSONA_KINDS);
  * bring role-scoped tools (DocInit) and project-memory policy.
  */
 export const LUNA_PONYTAIL_PERSONA_ID = "luna-ponytail";
-export const SYSTEM_PERSONA_IDS = [LUNA_PONYTAIL_PERSONA_ID] as const;
+/** OpenHands 工程手册移植版：完整系统预设，强调验证闭环、排查、Git/PR 与供应链安全。 */
+export const OPENHANDS_ENGINEER_PERSONA_ID = "openhands-engineer";
+export const SYSTEM_PERSONA_IDS = [
+  LUNA_PONYTAIL_PERSONA_ID,
+  OPENHANDS_ENGINEER_PERSONA_ID,
+] as const;
 
 export function isSystemPresetPersonaId(id: string | undefined): boolean {
   return id !== undefined && (SYSTEM_PERSONA_IDS as readonly string[]).includes(id);

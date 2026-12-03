@@ -6,7 +6,7 @@
  * seededPalette 按同一 seed 挑）——同一 seed 恒得同一张脸。
  *
  * 裁剪说明：只保留圆形底板（Deva 对既有角色与成员即圆形）、不做 15 形状系统、
- * 不做上传图裁切与「生成中星芒」动画（ZCodium 侧暂无头像编辑器）。
+ * 不做上传图裁切与「生成中星芒」动画（Luna Code 侧暂无头像编辑器）。
  */
 import { Component, useId, useMemo, type ReactNode } from "react";
 import { humation1 } from "@humation/assets-humation-1";

@@ -44,7 +44,7 @@ const hash = (data, algorithm, encoding = "hex") =>
   createHash(algorithm).update(data).digest(encoding);
 const targetKey = ({ platform, arch }) => `${platform}-${arch}`;
 const packageName = ({ platform, arch }, extension) =>
-  `ZCodium-${version}-${platform}-${platform === "linux" && arch === "x64" ? "x86_64" : arch}.${extension}`;
+  `Luna-Code-${version}-${platform}-${platform === "linux" && arch === "x64" ? "x86_64" : arch}.${extension}`;
 const sorted = (values) => [...values].sort();
 
 async function temporaryDirectory(t) {
@@ -675,7 +675,7 @@ const verifyFailures = {
   },
   额外非分发包: (manifest) => {
     manifest.files.push({
-      url: `ZCodium-${version}-linux-x86_64.deb`,
+      url: `Luna-Code-${version}-linux-x86_64.deb`,
       sha512: hash("deb", "sha512", "base64"),
       size: 3,
     });

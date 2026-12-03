@@ -84,7 +84,7 @@ async function open(params = {}, clipboard = "ok", width = 960) {
   }, clipboard);
   await page.goto(`${origin}fixture?${new URLSearchParams(params)}`);
   const trigger = page.getByRole("button", {
-    name: params.guest === "1" ? "ZCodium" : "Alex",
+    name: params.guest === "1" ? "Luna Code" : "Alex",
     exact: true,
   });
   await trigger.waitFor();

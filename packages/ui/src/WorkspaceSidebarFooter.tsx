@@ -69,7 +69,7 @@ function getSidebarProfileName(user?: UserInfo | null): string {
     return username;
   }
 
-  return "ZCodium";
+  return "Luna Code";
 }
 
 function getSidebarProfileBadge(user: UserInfo | null | undefined): string {
@@ -354,7 +354,7 @@ export const WorkspaceSidebarFooter = memo(function WorkspaceSidebarFooterCompon
                       id: "sidebar.settings.theme.zai-dark",
                     })}
                   </DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="zai-light">
+                                    <DropdownMenuRadioItem value="zai-light">
                     {intl.formatMessage({
                       id: "sidebar.settings.theme.zai-light",
                     })}

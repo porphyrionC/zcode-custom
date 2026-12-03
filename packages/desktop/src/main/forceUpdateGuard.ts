@@ -34,6 +34,6 @@ export interface ForceUpdateGuardOptions {
 export async function maybeBlockStartupForForceUpdate(
   _options: ForceUpdateGuardOptions,
 ): Promise<ForceUpdateGuardResult> {
-  // ZCodium 使用独立版本线，不能用官方 ZCode 的最低版本配置阻断启动；按更新规范保留零 IO 放行。
+  // Luna Code 使用独立版本线，不能用官方 ZCode 的最低版本配置阻断启动；按更新规范保留零 IO 放行。
   return { blocked: false };
 }

@@ -103,13 +103,13 @@ describe("desktop Linux deep link registration helpers", () => {
       await import("../src/main/desktopLinuxDeepLinkRegistration.js");
 
     const entry = createLinuxDeepLinkDesktopEntry({
-      executablePath: "/opt/ZCode Preview/zcode-preview",
-      productName: "ZCode Preview",
+      executablePath: "/opt/Luna Code Preview/luna-code-preview",
+      productName: "Luna Code Preview",
     });
 
-    expect(entry).toContain("Name=ZCode Preview");
-    expect(entry).toContain("StartupWMClass=ZCode Preview");
-    expect(entry).toContain('Exec="/opt/ZCode Preview/zcode-preview" %U');
+    expect(entry).toContain("Name=Luna Code Preview");
+    expect(entry).toContain("StartupWMClass=Luna Code Preview");
+    expect(entry).toContain('Exec="/opt/Luna Code Preview/luna-code-preview" %U');
     expect(entry).toContain("MimeType=x-scheme-handler/zcode;");
   });
 

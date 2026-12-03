@@ -39,7 +39,7 @@ function layout(platform, arch, version) {
     targets.includes(`${platform}-${arch}`),
     `Unsupported release target: ${platform}-${arch}`,
   );
-  const prefix = `ZCodium-${version}`;
+  const prefix = `Luna-Code-${version}`;
   if (platform === "mac")
     return {
       metadata: "latest-mac.yml",

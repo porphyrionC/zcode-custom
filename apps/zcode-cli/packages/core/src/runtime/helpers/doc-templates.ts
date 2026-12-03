@@ -1,5 +1,5 @@
 // ============================================================
-// Documentation system templates (ZCodium Luna preset)
+// Documentation system templates (Luna Code Luna preset)
 // ============================================================
 // These are copied into <workspace>/docs/templates by DocInit. They are
 // reference templates; the model fills the real README/AGENTS and the docs

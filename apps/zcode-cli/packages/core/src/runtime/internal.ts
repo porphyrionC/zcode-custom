@@ -130,7 +130,7 @@ export interface AgentRuntimeInternal
   memoPressureBand?: "curation" | "hard";
   /** Auto-curation already attempted in this context window. */
   memoCurationBand?: "curation";
-  /** The ZCodium Luna first-turn docs bootstrap has been attempted. */
+  /** The Luna Code Luna first-turn docs bootstrap has been attempted. */
   docBootstrapAttempted?: boolean;
   getAgentDefinitions: NonNullable<AgentRuntimeDeps["getAgentDefinitions"]>;
   prepareAgentDefinitions: (input: {

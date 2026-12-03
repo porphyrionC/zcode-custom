@@ -1,5 +1,5 @@
 /**
- * ZCodium 用户级数据根（~/.zcodium）与归属文件契约。
+ * Luna Code 用户级数据根（~/.zcodium）与归属文件契约。
  *
  * 与官方 ZCode 客户端的 ~/.zcode 命名空间隔离，双方互不读写。
  * 旧值 .zcode 仅供一次性迁移逻辑使用；工作区项目级 .zcode 目录

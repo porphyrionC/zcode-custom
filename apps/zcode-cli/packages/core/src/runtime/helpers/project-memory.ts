@@ -6,8 +6,8 @@ export function resolveEnabledProjectMemoryRoot(
   config: AgentRuntimeConfig,
   workspacePath: string,
 ): string | undefined {
-  // 完整系统预设（ZCodium Luna）使用仓库 docs/ 作为项目长期记忆；
-  // 不启用 ZCodium 的 MEMORY.md 自动抽取，避免两套长期记忆互相污染。
+  // 完整系统预设（Luna Code Luna）使用仓库 docs/ 作为项目长期记忆；
+  // 不启用 Luna Code 的 MEMORY.md 自动抽取，避免两套长期记忆互相污染。
   if (isSystemPresetPersonaId(config.personaId)) return undefined;
 
   const memory = config.memory;

@@ -77,9 +77,9 @@ async function generate(t, { version = "9.8.7", files = {}, notice = "", base = 
 
 test("精确版本文件是唯一正文，替换版本占位符但不混入自动摘要或通用模板", async (t) => {
   const result = await generate(t, {
-    files: { "v9.8.7.md": "# ZCodium <VERSION>\n\n仅此版本说明。\n" },
+    files: { "v9.8.7.md": "# Luna Code <VERSION>\n\n仅此版本说明。\n" },
   });
-  assert.equal(result.notes, "# ZCodium 9.8.7\n\n仅此版本说明。\n");
+  assert.equal(result.notes, "# Luna Code 9.8.7\n\n仅此版本说明。\n");
   assert.equal(result.calls, "", "人工正文不应查询基线或渲染 commit 摘要");
   assert.deepEqual(result.args.slice(0, 6), [
     "release",
@@ -94,7 +94,7 @@ test("精确版本文件是唯一正文，替换版本占位符但不混入自�
 
 test("完整 audit 文件精确命中，NOTICE 最后原样置顶且保持预发布 draft", async (t) => {
   const version = "9.8.7-audit.20261024.2";
-  const content = `# ZCodium ${version}\n\n独立审计版说明。\n`;
+  const content = `# Luna Code ${version}\n\n独立审计版说明。\n`;
   const notice = "> 测试版\n> 不执行 $(printf unsafe) 或 `printf unsafe`；$HOME 原样保留。";
   const result = await generate(t, {
     version,
@@ -112,7 +112,7 @@ test("没有版本文件时保留 commit 差异，但移除账号和购买可开
   assert.match(result.notes, /Changelog \(vs v9\.8\.6\)/);
   assert.match(result.notes, /synthetic commit \/ 合成提交/);
   assert.match(result.notes, /compare\/v9\.8\.6\.\.\.v9\.8\.7/);
-  assert.match(result.notes, /ZCodium 9\.8\.7/);
+  assert.match(result.notes, /Luna Code 9\.8\.7/);
   assert.match(result.notes, /官方账号、购买和分享入口已移除/);
   assert.match(result.notes, /仅插件市场与客户端远端配置/);
   assert.doesNotMatch(result.notes, /coding-plan switch|套餐与额度|浏览器授权登录入口/);
@@ -127,7 +127,7 @@ test("没有完整 audit 文件时不借用基础版本，无正式基线不伪�
     base: "",
     notice,
   });
-  assert.ok(result.notes.startsWith(`${notice}\n\n# ZCodium 9.8.7-audit.20261024.3`));
+  assert.ok(result.notes.startsWith(`${notice}\n\n# Luna Code 9.8.7-audit.20261024.3`));
   assert.doesNotMatch(result.notes, /Changelog \(vs|不应借用的基础版本正文|synthetic commit/);
   assert.match(result.notes, /官方账号、购买和分享入口已移除/);
   assert.equal(result.calls, "git\n");

@@ -5,6 +5,13 @@
 - 定位问题时，未明确要求修改代码就先调查原因。结合源码、日志和运行时证据，区分已确认原因与待验证假设。
 - 保留与任务无关的本地改动，不自行恢复已移除的模块或内部依赖。
 
+## 项目身份
+
+- 当前项目对外名称是 **Luna Code**。面向用户的文案、角色、窗口标题和安装包名称不再使用旧品牌名。
+- GitHub URL、仓库标识、历史兼容路径保留原值，避免死链；它们不是对外品牌。
+- 用户说“启动当前项目”时，指启动 Luna Code 构建：开发态是 `Luna Code Dev`，打包态是 `packages/desktop/dist/win-unpacked/Luna Code.exe`。不要启动 `E:\ZCode`。
+- 内部包名 `@zcode/*`、环境变量 `ZCODE_*`、存储目录 `.zcode` / `.zcodium` 保留不动；它们不是对外品牌。
+
 ## 命令与仓库结构
 
 开工前运行 `node scripts/check-workspace-freshness.mjs` 检查基线。Node 版本以 `mise.toml` 为准。

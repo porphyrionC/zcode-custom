@@ -48,7 +48,7 @@ exec node "$INSTALL_DIR/current/bin/zcode.mjs" "\\$@"
 SH
 chmod +x "$BIN_DIR/zcodium"
 
-echo "ZCodium $VERSION installed."
+echo "Luna Code $VERSION installed."
 echo "Run: zcodium (TUI) or zcodium --web (Web)"
 case ":$PATH:" in
   *":$BIN_DIR:"*) ;;

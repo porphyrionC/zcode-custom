@@ -13,8 +13,8 @@ export const INDICATOR_SHADOW_INSET = { top: 6, right: 8, bottom: 12, left: 8 } 
 
 export function indicatorCopy(locale: Locale): { text: string; width: number } {
   return locale === "zh-CN"
-    ? { text: "ZCodium 正在操作电脑", width: 320 }
-    : { text: "ZCodium is controlling your computer", width: 396 };
+    ? { text: "Luna Code 正在操作电脑", width: 320 }
+    : { text: "Luna Code is controlling your computer", width: 396 };
 }
 
 export function indicatorWindowSize(locale: Locale): { width: number; height: number } {

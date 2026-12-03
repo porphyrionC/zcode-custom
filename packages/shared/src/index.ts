@@ -345,7 +345,7 @@ export * from "./request-security-edition/verification-policy.js";
 
 export * from "./conversation-share-tool-presentation.js";
 
-// ZCodium 审计版保留的本仓库自有导出 / Fork-only exports retained by the audit build
+// Luna Code 审计版保留的本仓库自有导出 / Fork-only exports retained by the audit build
 export * from "./test-ids.js";
 export * from "./bots/bridge.js";
 export * from "./data-root-decision.js";

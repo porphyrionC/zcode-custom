@@ -91,7 +91,7 @@ describe("macOS DMG 安装布局", () => {
     for (const item of guideEntries) {
       const text = readFileSync(item.path ?? "", "utf8");
       expect(text).toContain("sudo /usr/bin/xattr -rd com.apple.quarantine");
-      expect(text).toContain("/Applications/ZCodium.app");
+      expect(text).toContain("/Applications/Luna Code.app");
     }
   });
 });

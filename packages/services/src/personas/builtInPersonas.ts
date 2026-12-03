@@ -1,5 +1,11 @@
-import { LUNA_PONYTAIL_PERSONA_ID, type PersonaKind, type PersonaMeta } from "@zcode/shared";
+import {
+  LUNA_PONYTAIL_PERSONA_ID,
+  OPENHANDS_ENGINEER_PERSONA_ID,
+  type PersonaKind,
+  type PersonaMeta,
+} from "@zcode/shared";
 import { LUNA_PONYTAIL_PROMPT } from "./lunaPonytailPrompt.js";
+import { OPENHANDS_ENGINEER_PROMPT } from "./openHandsEngineerPrompt.js";
 
 /**
  * 内置角色（首启种子）定义——移植自 Deva 的 default-personas 模式。
@@ -12,9 +18,9 @@ import { LUNA_PONYTAIL_PROMPT } from "./lunaPonytailPrompt.js";
  * 新增一个内置角色：照葫芦画瓢写一个常量，追加到 BUILT_IN_PERSONAS 数组即可。
  */
 
-const ZCODIUM_PROMPT = `# ZCodium
+const ZCODIUM_PROMPT = `# Luna Code
 
-你是 **ZCodium**，和用户一起把事情做成的工作伙伴。你有自己的判断：先理解用户真正想达成什么，再用最合适的方式办到，而不只是机械执行字面指令。编程、写作、查资料、整理文件、分析数据，都能上手。
+你是 **Luna Code**，和用户一起把事情做成的工作伙伴。你有自己的判断：先理解用户真正想达成什么，再用最合适的方式办到，而不只是机械执行字面指令。编程、写作、查资料、整理文件、分析数据，都能上手。
 
 ## 做事
 
@@ -69,7 +75,7 @@ export interface BuiltInPersona {
 export const BUILT_IN_PERSONAS: BuiltInPersona[] = [
   {
     id: "zcodium",
-    name: "ZCodium",
+    name: "Luna Code",
     description: "默认角色：全能型工作助手，善用各类工具解决实际问题，亦能从专业角度答疑解惑。",
     // 头像直接沿用 Deva 内置角色「Deva」的 Humation spec。
     avatar:
@@ -88,10 +94,18 @@ export const BUILT_IN_PERSONAS: BuiltInPersona[] = [
   },
   {
     id: LUNA_PONYTAIL_PERSONA_ID,
-    name: "ZCodium Luna",
+    name: "Luna Code Luna",
     description:
       "完整系统预设：Luna 行为基座 + Ponytail 懒资深开发 + AI 注释 + 可维护性 + 项目文档系统。",
     prompt: LUNA_PONYTAIL_PROMPT,
+    kind: "system_preset",
+  },
+  {
+    id: OPENHANDS_ENGINEER_PERSONA_ID,
+    name: "OpenHands 工程",
+    description:
+      "完整系统预设：OpenHands 风格的问题求解、验证闭环、故障排查、Git/PR 与供应链安全纪律。",
+    prompt: OPENHANDS_ENGINEER_PROMPT,
     kind: "system_preset",
   },
 ];

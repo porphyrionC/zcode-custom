@@ -6,9 +6,9 @@ vi.mock("../src/context/sections/persona.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../src/context/sections/persona.js")>();
   const preset: PersonaPromptSnapshot = {
     id: "luna-ponytail",
-    name: "ZCodium Luna",
+    name: "Luna Code Luna",
     kind: "system_preset",
-    prompt: "ZCodium Luna preset body: act as the maintainer.",
+    prompt: "Luna Code Luna preset body: act as the maintainer.",
   };
   const normal: PersonaPromptSnapshot = {
     id: "custom-persona",
@@ -110,7 +110,7 @@ describe("ContextBuilder system preset", () => {
     const stableBody = String(result.systemMessages[0]?.content ?? "");
     expect(stableBody).toContain("IMPORTANT: Assist with authorized security testing");
     expect(stableBody).toContain("# Harness");
-    expect(stableBody).toContain("ZCodium Luna preset body");
+    expect(stableBody).toContain("Luna Code Luna preset body");
     expect(stableBody).not.toContain("You are ZCode, an interactive coding agent");
     expect(stableBody).not.toContain("# Agent Identity");
     expect(stableBody).not.toContain("Communicating with the user");

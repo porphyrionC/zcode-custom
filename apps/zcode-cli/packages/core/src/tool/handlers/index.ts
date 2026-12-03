@@ -207,7 +207,7 @@ interface RegisterBuiltInToolsOptions {
   includeAutomation?: boolean;
   /** Session-scoped memo tools; only main sessions opt in. */
   includeSessionMemo?: boolean;
-  /** Documentation skeleton tool; only the ZCodium Luna system preset opts in. */
+  /** Documentation skeleton tool; only the Luna Code Luna system preset opts in. */
   includeSystemPresetDocs?: boolean;
   /** 成员协作工具面：由协议 server 对主会话注入 MemberPort 时开启。 */
   includeMember?: boolean;

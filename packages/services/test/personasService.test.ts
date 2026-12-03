@@ -29,18 +29,35 @@ function personaPath(id: string): string {
 }
 
 describe("personas service system preset", () => {
-  it("seeds ZCodium Luna as a system preset that exposes the kind to the UI", async () => {
+  it("seeds Luna Code Luna as a system preset that exposes the kind to the UI", async () => {
     await ensureSeededPersonas();
 
     const raw = readFileSync(personaPath("luna-ponytail"), "utf-8");
     expect(raw).toContain('kind: "system_preset"');
-    expect(raw).toContain("# ZCodium Luna");
+    expect(raw).toContain("# Luna Code Luna");
 
     const service = createPersonasService();
     const { persona } = await service.get({ id: "luna-ponytail" });
     expect(persona).toMatchObject({
       id: "luna-ponytail",
-      name: "ZCodium Luna",
+      name: "Luna Code Luna",
+      kind: "system_preset",
+      builtIn: true,
+    });
+  });
+
+  it("seeds OpenHands Engineer as a system preset", async () => {
+    await ensureSeededPersonas();
+
+    const raw = readFileSync(personaPath("openhands-engineer"), "utf-8");
+    expect(raw).toContain('kind: "system_preset"');
+    expect(raw).toContain("# Luna Code OpenHands Engineer");
+
+    const service = createPersonasService();
+    const { persona } = await service.get({ id: "openhands-engineer" });
+    expect(persona).toMatchObject({
+      id: "openhands-engineer",
+      name: "OpenHands 工程",
       kind: "system_preset",
       builtIn: true,
     });
@@ -53,7 +70,7 @@ describe("personas service system preset", () => {
     await service.upsert({
       input: {
         id: "luna-ponytail",
-        name: "ZCodium Luna",
+        name: "Luna Code Luna",
         description: "edited",
         model: "",
         prompt: "# edited prompt\nKeep the fixed safety section.",
