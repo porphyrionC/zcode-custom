@@ -7,7 +7,7 @@
 
 Luna Code 是一个面向桌面、浏览器和终端的 AI 编程工作区。它保留了 ZCodium 审计分支的 Agent 运行时、审批机制、插件/技能体系和多智能体能力，并在此基础上增加了自己的角色系统、会话记忆和界面定制。
 
-> 本仓库是私人定制构建，不是官方发行版。基座来自 ZCodium 审计分支，后者 fork 自智谱开源的 [zai-org/ZCode](https://github.com/zai-org/ZCode)。上游与基座的版权和许可证声明仍然有效。
+> 本仓库是定制构建，不是官方发行版。基座来自 ZCodium 审计分支，后者 fork 自智谱开源的 [zai-org/ZCode](https://github.com/zai-org/ZCode)。上游与基座的版权和许可证声明仍然有效。
 
 - 仓库：<https://github.com/porphyrionC/zcode-custom>
 - 当前 Windows 安装包：`packages/desktop/dist/Luna-Code-3.18.2-win-x64.exe`
@@ -162,4 +162,4 @@ ELECTRON_BUILDER_BINARIES_MIRROR=https://registry.npmmirror.com/-/binary/electro
 - 来源与许可证继承说明见 [SOURCE_PROVENANCE.md](SOURCE_PROVENANCE.md)。
 - 基座：ZCodium 审计分支（<https://github.com/ZCodium-project/ZCodium>）。
 - 上游开源：<https://github.com/zai-org/ZCode>。
-- 本仓库是私人定制构建，不代表上游或 ZCodium 官方立场。
+- 本仓库是定制构建，不代表上游或 ZCodium 官方立场。

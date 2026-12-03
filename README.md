@@ -7,7 +7,7 @@
 
 Luna Code is an AI coding workspace for desktop, browser and terminal. It keeps the ZCodium audit fork's agent runtime, approval model, plugin/skill system and multi-agent capabilities, then adds its own role system, session memory and UI customizations.
 
-> This is a private custom build, not an official distribution. The base comes from the ZCodium audit fork, which was forked from Zhipu's open-source [zai-org/ZCode](https://github.com/zai-org/ZCode). Upstream and base licenses remain in effect.
+> This is a custom build, not an official distribution. The base comes from the ZCodium audit fork, which was forked from Zhipu's open-source [zai-org/ZCode](https://github.com/zai-org/ZCode). Upstream and base licenses remain in effect.
 
 - Repository: <https://github.com/porphyrionC/zcode-custom>
 - Current Windows installer: `packages/desktop/dist/Luna-Code-3.18.2-win-x64.exe`
@@ -160,4 +160,4 @@ System presets replace the default identity/behavior; fixed safety and Harness s
 - Provenance and license inheritance: [SOURCE_PROVENANCE.md](SOURCE_PROVENANCE.md).
 - Base: ZCodium audit fork (<https://github.com/ZCodium-project/ZCodium>).
 - Upstream open source: <https://github.com/zai-org/ZCode>.
-- This is a private custom build and does not represent the official positions of upstream or ZCodium.
+- This is a custom build and does not represent the official positions of upstream or ZCodium.
