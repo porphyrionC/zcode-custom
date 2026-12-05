@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "inputHashEncoding": "UTF-8 with CRLF normalized to LF; notice and source snapshot hashes remain byte-exact",
   "scope": "Production dependency union across current workspace projects, copied source/assets and native tools; not a per-installer SBOM or a certification of all licensing obligations.",
-  "noticesSha256": "50eb25953f97068f6552aec7569e2a8e0db09bc46414b96f338d61737973d32e",
+  "noticesSha256": "77f808532be7bf424c1e5eb03af2ebeaee8b663ec08b8f24e727d58f99107a1d",
   "inputs": {
     ".agents/skills/agent-browser/references/authentication.md": "e2c3b0f4a1dc1368dee821f03c000d818a48421d09f3872525dddffe73f2112b",
     ".agents/skills/agent-browser/references/commands.md": "17522fc56d742663f47231ff06c4811abc87e12c7f78e11f94d253ddd540a909",
@@ -432,9 +432,9 @@
     "docs/knip/docs/src/styles/theme-light.css": "e2e85900fd43b5b563f56b9ce7e2a09f07d7420a78e80f0133efffeb8fce2aa0",
     "docs/knip/docs/src/util/post.ts": "2bc4d3c8ac6bb121c200d6bddd81627b64d5fbdbdc76850c2b0304c9a8c0c68b",
     "docs/knip/docs/tsconfig.json": "662b1f10a5e572b49a45669e4be9ee46c22f987dcf277c204948777b367df1cd",
-    "package.json": "d36bb29578f8bfd165159eea5b84fe3522f995f1457c448427c28560f16269f6",
+    "package.json": "3ec65252d03dd7c52253deaa6da4f38128de2fe7621bd272da84f449f8e87681",
     "packages/client/package.json": "e76f441549130dc3e5e68072a36b6cb9044e19a6625f1e813f19a4def2b1b689",
-    "packages/desktop/package.json": "c7780dafede618e4ae6f1420e7089c5c7a0eefc3ee0b8c4b95fe1c9057ee7e00",
+    "packages/desktop/package.json": "56e37e91788cfdccb5cb7c2342396e8d845fcb27f969f7e3a09df04c9529646b",
     "packages/desktop/src/renderer/public/material-icons/3d.svg": "9527b849f0fba57ca7640e2717b3a19cb5f5e046712cbbd8b75d73af338c68fb",
     "packages/desktop/src/renderer/public/material-icons/abap.svg": "1335bd7eb9a0ed49deb622330d680c2e97731726a7a5eee8e4f46dc1e5db4de4",
     "packages/desktop/src/renderer/public/material-icons/abc.svg": "d1a68020e8f020ef29dca5f94dc8613b7ae8fb5b212d8b1cc23b0f975ac7acda",
@@ -1612,7 +1612,7 @@
     "packages/shared/package.json": "75d61b530bda3441611d433007a86ae51283a0637247e179becc6947260430fd",
     "packages/shared/src/zcode-protocol-v4/wire-codec.ts": "ac2494a3acc795c809c94ee9393f50271a9c2a0fd33813459e5ab93842ceef75",
     "packages/stream-animate/package.json": "31cb25ed87e64dbcd695bbc932729ac30499107d45f747b96a5c3de832afdc28",
-    "packages/ui/package.json": "1e104614b631ddf465a3c5e44fe3ec8ebea9deb34e63c9ca87d961855dab00b5",
+    "packages/ui/package.json": "487daced3161a6e364425a6ce78daece5c1c8d2f1d8554b2517756bbe0ba51e2",
     "packages/ui/src/components/ai-elements/agent.tsx": "830e7ea9e927de1524851337f1d35bda0e5690e3e4fa307fff854b60006b16c7",
     "packages/ui/src/components/ai-elements/artifact.tsx": "7d73f08864d6280ac86c77d32e56d0e702f8aa6208e5910820139d0fb08ce64c",
     "packages/ui/src/components/ai-elements/attachments.tsx": "7d400a6cec1d3b69d425f99f7dfdee77868b2aa435fd0990dddcb51e4865aa52",
@@ -1724,8 +1724,8 @@
     "packages/ui/src/components/ui/tooltip.tsx": "e2ac29740bffbe1484eef44e660d43d3ee117f1fb26890bd771b8caaf64d2e77",
     "packages/ui/src/components/ui/usePdfZoomOverlay.ts": "c8c91b003ce2fded32c7a2369dc6eac43aa4b9dc9c830a0f5ceccb21d366b610",
     "packages/ui/src/components/ui/ZCodeAboutLogo.tsx": "b9d2ea0867948293f71ee92c682484824844aa836e55ebc75dcf4395504fc3e0",
-    "packages/ui/src/lib/builtinSkillI18n.ts": "4230629d3f34ff091538851a00dfc8be2041ce0e5f3c959f2aeb566eb2d56542",
-    "packages/ui/src/styles.css": "e6624fe07a9fce9799bbd40f175e1733738534ed25dbb3662d76c531ee48cd91",
+    "packages/ui/src/lib/builtinSkillI18n.ts": "fbb44f7044214b70148f64dbafc1cea5ea550531e8084965ea978c5defc06deb",
+    "packages/ui/src/styles.css": "1d4b623951a6968456df8a956ae84f49941f7045ca6b14d2ba8300c02f8399b7",
     "packages/web/package.json": "0810e762bf1d6641d5f73ab642b81953e183e53fd963a1d405ffc65b206e5ce6",
     "packages/web/public/material-icons/3d.svg": "9527b849f0fba57ca7640e2717b3a19cb5f5e046712cbbd8b75d73af338c68fb",
     "packages/web/public/material-icons/abap.svg": "1335bd7eb9a0ed49deb622330d680c2e97731726a7a5eee8e4f46dc1e5db4de4",
@@ -2879,7 +2879,7 @@
     "patches/@ai-sdk__openai-compatible@2.0.60.patch": "9632fe9d821b3dc20939ae509cc35b968d90d018bbd1d812390718898182a38b",
     "patches/vitest@4.1.7.patch": "11fdb66aa985e1d77e68752deeb7c1130ae33c9a4e2968f23aae8adaf8bc9ba0",
     "patches/wdio-electron-service@9.2.1.patch": "52481dae5e76772fcb8c2a9ff42feb3d0e1478e28815a4b975c81b9287e3385f",
-    "pnpm-lock.yaml": "02a013c780ad5dce032031bd1715c2b94ad18ab758ed1f63a9ff734c7c0f1014",
+    "pnpm-lock.yaml": "87997d2df3bfff6c7d8e626cfe2ac0c78ad08b5a5d2a0f6cc889aa30be04b311",
     "pnpm-workspace.yaml": "ddf4d195a433a1fae0a991462b9b19281435d7055d768d2a2942de8f4aff89f3",
     "scripts/license-texts/Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
     "scripts/native-search-tools-config.mjs": "06e9d2b066a22f4bb731fb7356d786b52cf08e20dd6faf91e1a82b167d7462e8",
@@ -4049,6 +4049,54 @@
         {
           "member": "https://registry.npmjs.org/@hono%2fnode-ws/1.3.0",
           "sha256": "c681d64256e752c1435814cf045f4467720a8473e425ea54103a0f5128bfc817"
+        }
+      ]
+    },
+    {
+      "name": "@humation/assets-humation-1",
+      "version": "1.0.3",
+      "license": "MIT",
+      "repository": "git+https://github.com/humation-labs/humation.git",
+      "notices": [
+        {
+          "member": "LICENSE.md",
+          "sha256": "53c4b2ca2f1eb373e91020ad6ff50b53ef7ee685937385ded1c3f67495b23c88"
+        },
+        {
+          "member": "README.md (license section)",
+          "sha256": "a1d4acad2f3ce9cd48efda436119d80d2e02018a99b2cb811773993ca0bdac43"
+        }
+      ]
+    },
+    {
+      "name": "@humation/core",
+      "version": "1.0.3",
+      "license": "MIT",
+      "repository": "git+https://github.com/humation-labs/humation.git",
+      "notices": [
+        {
+          "member": "LICENSE.md",
+          "sha256": "53c4b2ca2f1eb373e91020ad6ff50b53ef7ee685937385ded1c3f67495b23c88"
+        },
+        {
+          "member": "README.md (license section)",
+          "sha256": "a1d4acad2f3ce9cd48efda436119d80d2e02018a99b2cb811773993ca0bdac43"
+        }
+      ]
+    },
+    {
+      "name": "@humation/react",
+      "version": "1.0.3",
+      "license": "MIT",
+      "repository": "git+https://github.com/humation-labs/humation.git",
+      "notices": [
+        {
+          "member": "LICENSE.md",
+          "sha256": "53c4b2ca2f1eb373e91020ad6ff50b53ef7ee685937385ded1c3f67495b23c88"
+        },
+        {
+          "member": "README.md (license section)",
+          "sha256": "a1d4acad2f3ce9cd48efda436119d80d2e02018a99b2cb811773993ca0bdac43"
         }
       ]
     },
@@ -18793,7 +18841,7 @@
         },
         {
           "file": "packages/ui/src/styles.css",
-          "sha256": "e6624fe07a9fce9799bbd40f175e1733738534ed25dbb3662d76c531ee48cd91"
+          "sha256": "1d4b623951a6968456df8a956ae84f49941f7045ca6b14d2ba8300c02f8399b7"
         }
       ]
     },
@@ -29128,7 +29176,7 @@
       "files": [
         {
           "file": "packages/ui/src/lib/builtinSkillI18n.ts",
-          "sha256": "4230629d3f34ff091538851a00dfc8be2041ce0e5f3c959f2aeb566eb2d56542"
+          "sha256": "fbb44f7044214b70148f64dbafc1cea5ea550531e8084965ea978c5defc06deb"
         },
         {
           "file": "apps/zcode-cli/packages/superpowers-plugin/LICENSE",
