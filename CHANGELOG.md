@@ -2,6 +2,10 @@
 
 本索引从 v1.17.0 起维护；不补造此前版本的发布历史。每版完整说明在 `docs/releases/`，GitHub Release 使用对应版本文件作为正文。
 
+## v3.19.0
+
+角色系统与界面品牌更新：新增戴安娜、雷伊与 OpenHands 工程三个完整系统预设，移除“小码酱”；角色开场白可配置并在草稿态以卡片展示；修复冷恢复丢失角色、会话列表头像与头部徽标不一致、SessionTitleUpdated 覆盖角色绑定；修复 MemoCurate 因悬空 tool_use 被 provider 拒绝；桌面与启动图标换成新的月亮标识；发送键、选中会话行和用户气泡按设计稿调色。详见[完整发布说明](docs/releases/v3.19.0.md)。
+
 ## v1.18.0
 
 同步上游 v3.17.1 / v3.17.2（远端诊断、本地文件菜单、内置浏览器本地 HTML 预览、MCP 诊断与权限收紧，遥测保持移除），新增 cheapaimodel 预设，并恢复侧栏版本号、移除智谱套餐预设入口。详见[完整发布说明](docs/releases/v1.18.0.md)。
@@ -32,7 +36,7 @@ Patch release: restores the DMG layout and bundled unblock notes, and fixes rele
 
 ## v1.17.0
 
-[#79](https://github.com/ZCodium-project/ZCodium/issues/79) 功能更新：本地同项目多目录、主要目录和文件/能力来源；草稿隔离与冷恢复修复；GenUI、完整视图、自有 Source、插件后台/文档、消息呈现及所有 roots 配置与工作流归属。
+上游 #79 功能更新：本地同项目多目录、主要目录和文件/能力来源；草稿隔离与冷恢复修复；GenUI、完整视图、自有 Source、插件后台/文档、消息呈现及所有 roots 配置与工作流归属。
 
 保留审计版数据根、个人 Provider 和遥测/上传剥离。远程仍单固定 root，公网手机配对未恢复；验证及未完整实测项见[完整发布说明](docs/releases/v1.17.0.md)。本轮变化在 v1.17.0 发行后提供，不追记为公开 v1.16.3 已包含。
 

@@ -45,7 +45,7 @@ path_prepend_now() {
   esac
 }
 
-# ZCodium 改动：原实现会 append ~/.zprofile 与 ~/.zshrc。仓库技能不应静默改用户 shell
+# Luna Code 改动：原实现会 append ~/.zprofile 与 ~/.zshrc。仓库技能不应静默改用户 shell
 # 配置——尤其它跑在办公机上，改 rc 会影响用户所有终端会话。这里只对当前进程生效，
 # 并把需要用户自行持久化的行打印出来，由人决定是否写进 rc。
 persist_macos_paths() {
@@ -207,7 +207,7 @@ install_dotnet() {
     warn "dotnet $ver found but < $DOTNET_REQUIRED_MAJOR.0, upgrading..."
   fi
 
-  # ZCodium 改动：.NET 是 docx 技能的 full 级（create/applyTemplate/validate）硬依赖，
+  # Luna Code 改动：.NET 是 docx 技能的 full 级（create/applyTemplate/validate）硬依赖，
   # 但它是全局 SDK 变更且原实现是 curl|sh 执行外网脚本——内网办公机上跑不通，也是供应链
   # 风险。默认只报告缺口并给出手动安装指引；确认要装再显式传 --install-dotnet。
   if [ "$ALLOW_DOTNET_INSTALL" -ne 1 ]; then

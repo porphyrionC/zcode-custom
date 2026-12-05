@@ -22,6 +22,7 @@ import {
   AgentRuntime,
   PermissionService,
   buildPluginReferenceCatalog,
+  createPersonaScopedSkillPort,
   type AmendWorkflowRunSettingsInput,
   type ResumeSessionResult,
 } from "@zcode/core";
@@ -737,6 +738,28 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
       registry: options.providerRegistry,
       currentSelection: () => getRuntime().getSessionModelSelection(),
     });
+    const baseSkillPort =
+      configResult.config.features.skill && configResult.config.skills.enabled
+        ? (options.skillPort ??
+            createNodeSkillAdapter({
+              additionalDirectories: options.additionalDirectories,
+              extraRoots: configResult.config.skills.roots,
+              extraResolvedRoots: [...pluginOutcome.skillRoots, ...bundledSkillRoots],
+              disabledPaths: [
+                ...collectDisabledPaths(configResult.config.skillOverrides),
+                // 动态工作流关闭时不提供 dynamic-workflows 技能：
+                // 十个工具都不在场，再让模型读到「怎么写工作流脚本」只会诱导它去调不存在的工具。
+                ...(runtimeConfig.dynamicWorkflowEnabled === false
+                  ? collectDynamicWorkflowDisabledSkillPaths(bundledSkillRoots)
+                  : []),
+              ],
+            }))
+        : undefined;
+    // 雷伊技能包随 CLI 内置，但只在该角色下可见；其他角色不能按名加载。
+    // 包在会话自己的 skillPort 上，设置页/插件市场仍看不到这批技能。
+    const skillPort = baseSkillPort
+      ? createPersonaScopedSkillPort(baseSkillPort, runtimeConfig.personaId)
+      : undefined;
     runtime = new AgentRuntime(sessionId, runtimeConfig, {
       // 主代理的模型请求过治理器的 observer：立即放行，但让治理器看见它的 429 / 成功。
       modelRequestAdmission: workflowConcurrencyGovernor.observer(),
@@ -755,23 +778,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
       artifactStore,
       contextSourcePort:
         options.contextSourcePort ?? createNodeContextSourceAdapter({ env: options.env }),
-      skillPort:
-        configResult.config.features.skill && configResult.config.skills.enabled
-          ? (options.skillPort ??
-            createNodeSkillAdapter({
-              additionalDirectories: options.additionalDirectories,
-              extraRoots: configResult.config.skills.roots,
-              extraResolvedRoots: [...pluginOutcome.skillRoots, ...bundledSkillRoots],
-              disabledPaths: [
-                ...collectDisabledPaths(configResult.config.skillOverrides),
-                // 动态工作流关闭时不提供 dynamic-workflows 技能：
-                // 十个工具都不在场，再让模型读到「怎么写工作流脚本」只会诱导它去调不存在的工具。
-                ...(runtimeConfig.dynamicWorkflowEnabled === false
-                  ? collectDynamicWorkflowDisabledSkillPaths(bundledSkillRoots)
-                  : []),
-              ],
-            }))
-          : undefined,
+      skillPort,
       mcpPort,
       eventSink: options.eventSink,
       modelFactory,

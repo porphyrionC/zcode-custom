@@ -719,6 +719,8 @@ export interface StableConversationForkOptions {
   sourceCommandId: string;
   revisionAtDecision?: number;
   target: StableConversationForkTarget;
+  /** 分叉子会话绑定的角色；缺省不绑定。 */
+  personaId?: string;
   traceContext?: TraceContext;
 }
 

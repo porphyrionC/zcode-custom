@@ -10,7 +10,13 @@ import {
   Pin,
   Smartphone,
 } from "lucide-react";
-import { isCronTask, isOffPeakTask, type ZCodeTaskMeta } from "@zcode/shared";
+import {
+  isCronTask,
+  isHiddenPersonaId,
+  isOffPeakTask,
+  type PersonaMeta,
+  type ZCodeTaskMeta,
+} from "@zcode/shared";
 import { TID_TASK_ARCHIVE, TID_TASK_ITEM, testId } from "@zcode/shared";
 import { Badge } from "@/components/ui/badge.js";
 import { Button } from "@/components/ui/button.js";
@@ -43,6 +49,8 @@ import {
 import { useOptionalTabStore } from "@/store/TabStoreProvider.js";
 import { isWorkspaceReadOnly } from "@/store/tabStore.js";
 import { TaskTitleOverflowText } from "@/components/TaskTitleOverflowText.js";
+import { PersonaFace } from "@/components/PersonaFace.js";
+import { usePersonas } from "@/hooks/usePersonas.js";
 import { createTaskWorkbenchDragPreview } from "@/lib/taskWorkbenchDragPreview.js";
 import { TaskRowActionButton } from "@/workspace-grouped-tasks/task-row-action-button.js";
 import { TaskWorkflowRunLines } from "@/components/workflow-run-line/TaskWorkflowRunLines.js";
@@ -96,6 +104,7 @@ function areTaskListItemTaskFieldsEqual(left: ZCodeTaskMeta, right: ZCodeTaskMet
     left.workspaceIdentity === right.workspaceIdentity &&
     left.provider === right.provider &&
     left.title === right.title &&
+    left.personaId === right.personaId &&
     left.forkedFromTaskId === right.forkedFromTaskId &&
     left.updatedAt === right.updatedAt &&
     left.unreadAt === right.unreadAt &&
@@ -135,6 +144,18 @@ function areTaskListItemPropsEqual(left: TaskListItemProps, right: TaskListItemP
   );
 }
 
+function TaskPersonaAvatar({ persona }: { persona: PersonaMeta }) {
+  return (
+    <span
+      aria-label={persona.name}
+      title={persona.name}
+      className="flex size-4 shrink-0 items-center justify-center overflow-hidden rounded-full"
+    >
+      <PersonaFace seed={persona.id} spec={persona.avatar} compact size={16} />
+    </span>
+  );
+}
+
 export const MemoTaskItem = memo(function TaskListItem({
   workspacePath,
   remoteSessionId,
@@ -166,6 +187,11 @@ export const MemoTaskItem = memo(function TaskListItem({
       window.matchMedia("(hover: none)").matches,
   );
   const itemRef = useRef<HTMLLIElement | null>(null);
+  const { personas } = usePersonas();
+  // 会话行只在确有角色绑定时展示头像；默认角色与失效绑定不额外冒出一枚“默认”头像。
+  const persona = task.personaId
+    ? personas.find((item) => item.id === task.personaId && !isHiddenPersonaId(item.id))
+    : undefined;
   const workspaceActionsDisabled = useOptionalTabStore(
     (state) =>
       actionsDisabled || isWorkspaceReadOnly(state, task.workspacePath, task.workspaceIdentity),
@@ -542,7 +568,7 @@ export const MemoTaskItem = memo(function TaskListItem({
           : hasWorkflowRunLines
             ? "items-start"
             : "items-center",
-        isActive ? "bg-selected" : hoverEnabled && "hover:bg-surface-hover",
+        isActive ? "bg-task-active" : hoverEnabled && "hover:bg-surface-hover",
       )}
     >
       {/* 之前任务列表依赖 divide-y 画分隔线，深色侧栏里每个 item 上下都会出现明显黑线，
@@ -614,8 +640,12 @@ export const MemoTaskItem = memo(function TaskListItem({
                 </span>
               </ControlHintTooltip>
             ) : null}
+            {persona ? <TaskPersonaAvatar persona={persona} /> : null}
             <TaskTitleOverflowText
-              className="text-ui-base text-foreground"
+              className={cn(
+                "text-ui-base",
+                isActive ? "text-task-active-foreground" : "text-foreground",
+              )}
               title={taskTitleWithChanges}
             >
               {/* workspace/timeline task 标题之前使用 truncate，会在长标题末尾显示省略号；
@@ -706,8 +736,12 @@ export const MemoTaskItem = memo(function TaskListItem({
                   </span>
                 </ControlHintTooltip>
               ) : null}
+              {persona ? <TaskPersonaAvatar persona={persona} /> : null}
               <TaskTitleOverflowText
-                className="text-ui-base text-foreground"
+                className={cn(
+                  "text-ui-base",
+                  isActive ? "text-task-active-foreground" : "text-foreground",
+                )}
                 title={taskTitleWithChanges}
               >
                 {/* 默认 workspace task item 和 timeline item 共享标题溢出规则；

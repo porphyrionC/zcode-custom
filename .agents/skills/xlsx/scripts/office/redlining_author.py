@@ -6,7 +6,7 @@
 """Track-changes author defaults shared by the xlsx office scripts.
 
 Upstream defaulted the redlining author to the name of its own host application, which made
-that name appear in the revision history of every document this skill produced. In ZCodium
+that name appear in the revision history of every document this skill produced. In Luna Code
 there is no such host, and a work document's revision history should be attributable to a
 person or to a neutral placeholder -- never to the tool.
 

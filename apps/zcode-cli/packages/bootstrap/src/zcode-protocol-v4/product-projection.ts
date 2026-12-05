@@ -2035,7 +2035,9 @@ export class ProductProjection {
     return [
       {
         op: "state.updated",
-        patch: { meta: { title, titleSource: source } },
+        // 标题更新只改 title/titleSource；整键替换 meta 会抹掉 SessionCreated 写入的
+        // personaId，头部角色徽标随即回落「默认」，与侧栏头像和真实角色不一致。
+        patch: { meta: { ...prev, title, titleSource: source } },
       },
     ];
   }

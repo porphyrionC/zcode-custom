@@ -188,9 +188,11 @@
       }
 
       .zcode-boot-loading__logo {
+        display: block;
         width: 56px;
-        height: auto;
-        color: #ffffff;
+        height: 56px;
+        border-radius: 14px;
+        object-fit: contain;
       }
     </style>
   </head>
@@ -205,57 +207,7 @@
         aria-label="Loading..."
       >
         <div class="zcode-boot-loading__logo-shell">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="118px"
-            height="100px"
-            fill="none"
-            viewBox="176 224 712 608"
-            class="zcode-boot-loading__logo"
-            aria-hidden="true"
-          >
-            <defs>
-              <linearGradient
-                id="zcode-brand-z-gradient"
-                x1="712"
-                y1="224"
-                x2="300"
-                y2="800"
-                gradientUnits="userSpaceOnUse"
-              >
-                <stop offset="0" stop-color="#38bdf8" />
-                <stop offset="1" stop-color="#818cf8" />
-              </linearGradient>
-            </defs>
-            <path fill="url(#zcode-brand-z-gradient)" d="M184 224H512L453 308Q439 328 415 328H184Z">
-              <animate
-                attributeName="opacity"
-                dur="1.5s"
-                repeatCount="indefinite"
-                values="1;0.3;1"
-              />
-            </path>
-            <path fill="url(#zcode-brand-z-gradient)" d="M584 224H832L424 800H176Z">
-              <animate
-                attributeName="opacity"
-                begin="0.75s"
-                dur="1.5s"
-                repeatCount="indefinite"
-                values="1;0.3;1"
-              />
-            </path>
-            <path
-              fill="url(#zcode-brand-z-gradient)"
-              d="M536 720L600 656L648 704L824 528L888 592L648 832Z"
-            >
-              <animate
-                attributeName="opacity"
-                dur="1.5s"
-                repeatCount="indefinite"
-                values="1;0.3;1"
-              />
-            </path>
-          </svg>
+          <img src="/luna-code-icon.png" alt="" class="zcode-boot-loading__logo" draggable="false" />
         </div>
       </div>
     </div>

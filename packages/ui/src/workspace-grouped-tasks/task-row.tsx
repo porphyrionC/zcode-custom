@@ -172,14 +172,14 @@ function GroupedTaskRowComponent({
         dragOverlay
           ? "pointer-events-none cursor-grabbing border border-border bg-background shadow-lg opacity-100"
           : "cursor-pointer",
-        isActive ? "bg-selected" : canShowHoverActions && "hover:bg-surface-hover",
+        isActive ? "bg-task-active" : canShowHoverActions && "hover:bg-surface-hover",
         dragging && "opacity-0",
       )}
     >
       <span className={TASK_GROUP_ROW_LINE_CLASS}>
         <TaskTitleOverflowText
           as="span"
-          className="text-foreground"
+          className={cn(isActive ? "text-task-active-foreground" : "text-foreground")}
           title={dragOverlay ? undefined : taskTitle}
         >
           {/* Bugfix: grouped task 标题超出时不要显示省略号，右侧渐隐能保留标题连续性，避免和右侧状态元信息挤在一起。 */}
@@ -379,12 +379,16 @@ function GroupedTaskRowComponent({
         "group/task-row",
         TASK_GROUP_ROW_CLASS,
         "cursor-pointer",
-        isActive ? "bg-selected" : "hover:bg-surface-hover",
+        isActive ? "bg-task-active" : "hover:bg-surface-hover",
         dragging && "opacity-0",
       )}
     >
       <span className={TASK_GROUP_ROW_LINE_CLASS}>
-        <TaskTitleOverflowText as="span" className="text-foreground" title={taskTitle}>
+        <TaskTitleOverflowText
+          as="span"
+          className={cn(isActive ? "text-task-active-foreground" : "text-foreground")}
+          title={taskTitle}
+        >
           {/* Bugfix: grouped task 标题超出时不要显示省略号，右侧渐隐能保留标题连续性，避免和右侧状态元信息挤在一起。 */}
           {taskTitle}
         </TaskTitleOverflowText>

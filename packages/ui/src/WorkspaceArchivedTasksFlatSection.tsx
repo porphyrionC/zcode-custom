@@ -156,7 +156,7 @@ export function WorkspaceArchivedTasksFlatSection({
               }}
               className={cn(
                 "cursor-pointer rounded-lg px-2.5 py-2 transition-[background-color,border-color,box-shadow]",
-                isActive ? "bg-selected" : "hover:bg-surface-hover",
+                isActive ? "bg-task-active" : "hover:bg-surface-hover",
               )}
             >
               <div className="relative flex items-center gap-2">
@@ -182,7 +182,10 @@ export function WorkspaceArchivedTasksFlatSection({
                   </ControlHintTooltip>
                 ) : null}
                 <p
-                  className="min-w-0 flex-1 truncate text-ui-base text-foreground"
+                  className={cn(
+                    "min-w-0 flex-1 truncate text-ui-base",
+                    isActive ? "text-task-active-foreground" : "text-foreground",
+                  )}
                   title={taskTitle}
                 >
                   {taskTitle}

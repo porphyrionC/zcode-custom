@@ -6,7 +6,7 @@ import { createRequire } from "node:module";
 import { transpileModule, ModuleKind } from "typescript";
 
 const require = createRequire(import.meta.url);
-const feed = "https://github.com/ZCodium-project/ZCodium/releases/latest/download/";
+const feed = "https://github.com/porphyrionC/zcode-custom/releases/latest/download/";
 async function load(relative, imports = {}) {
   const source = await readFile(new URL(`../src/main/${relative}.ts`, import.meta.url), "utf8");
   const output = transpileModule(source, {
@@ -305,7 +305,7 @@ test("packaged macOS offers manual installation without native downloads, ready 
   const firstOpen = handlers.get("DownloadUpdate")();
   const repeatedOpen = handlers.get("DownloadUpdate")();
   assert.equal(firstOpen, repeatedOpen);
-  assert.deepEqual(opened, ["https://github.com/ZCodium-project/ZCodium/releases/latest"]);
+  assert.deepEqual(opened, ["https://github.com/porphyrionC/zcode-custom/releases/latest"]);
   finishOpen();
   await firstOpen;
   failOpen = true;

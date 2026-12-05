@@ -20,7 +20,7 @@ describe("remoteCdn", () => {
         timeZone: "Asia/Shanghai",
         version: "0.0.0-test",
       }),
-    ).toEqual(["https://github.com/ZCodium-project/ZCodium/releases/download/v0.0.0-test"]);
+    ).toEqual(["https://github.com/porphyrionC/zcode-custom/releases/download/v0.0.0-test"]);
   });
 
   it("其他语言与时区使用同一自有发行源", () => {
@@ -43,7 +43,7 @@ describe("remoteCdn", () => {
         timeZone: "America/Los_Angeles",
         version: "0.0.0-test",
       }),
-    ).toEqual(["https://github.com/ZCodium-project/ZCodium/releases/download/v0.0.0-test"]);
+    ).toEqual(["https://github.com/porphyrionC/zcode-custom/releases/download/v0.0.0-test"]);
   });
 
   it("东八区判断应按 UTC 偏移而不是固定城市名单", () => {
@@ -60,7 +60,7 @@ describe("remoteCdn", () => {
         timeZone: "Asia/Shanghai",
         version: "0.0.0-test",
       }),
-    ).toEqual(["https://github.com/ZCodium-project/ZCodium/releases/download/v0.0.0-test"]);
+    ).toEqual(["https://github.com/porphyrionC/zcode-custom/releases/download/v0.0.0-test"]);
   });
 
   it("显式覆盖 CDN 基址时不再按产品环境选择默认值", () => {

@@ -11,6 +11,7 @@ import {
 import { dirname, join, resolve } from "node:path";
 import type { Logger, SkillRoot } from "@zcode/contracts";
 import { DYNAMIC_WORKFLOW_SKILL_NAME } from "@zcode/contracts";
+import { LEIYI_SKILL_NAMES } from "@zcode/shared";
 import { candidateBaseDirs } from "./bundled-plugins.js";
 
 /**
@@ -38,6 +39,17 @@ export const BUNDLED_SKILL_PACK_REQUIRED_PATHS = [
   `skills/${DYNAMIC_WORKFLOW_SKILL_NAME}/SKILL.md`,
   `skills/${DYNAMIC_WORKFLOW_SKILL_NAME}/patterns.md`,
   `skills/${DYNAMIC_WORKFLOW_SKILL_NAME}/examples.md`,
+] as const;
+
+/** 雷伊角色专属技能包：随 bundled-skills 一起发布，但只在 leiyi persona 下可见。 */
+export const LEIYI_SKILL_REQUIRED_PATHS = LEIYI_SKILL_NAMES.map(
+  (name) => `skills/${name}/SKILL.md`,
+) as readonly string[];
+
+/** 整包完整性检查：内置技能包与雷伊专属技能包任一缺失都拒绝整包。 */
+export const BUNDLED_SKILL_PACK_ALL_REQUIRED_PATHS = [
+  ...BUNDLED_SKILL_PACK_REQUIRED_PATHS,
+  ...LEIYI_SKILL_REQUIRED_PATHS,
 ] as const;
 
 /** 与 official-plugin-definitions 的 rootCandidates 同形，覆盖 monorepo src/dist、cli/dist 与桌面 resources/glm 布局。 */
@@ -80,7 +92,7 @@ export function resolveBundledSkillRoots(options: ResolveBundledSkillRootsOption
     // 但必须留下诊断，否则症状只是「模型写的脚本质量变差」。
     options.logger?.warn("Bundled skill pack unavailable", {
       module: "bootstrap.bundled_skills",
-      requiredPaths: [...BUNDLED_SKILL_PACK_REQUIRED_PATHS],
+      requiredPaths: [...BUNDLED_SKILL_PACK_ALL_REQUIRED_PATHS],
     });
     return [];
   }
@@ -95,7 +107,7 @@ export function resolveBundledSkillRoots(options: ResolveBundledSkillRootsOption
 }
 
 export function findMissingBundledSkillPackPaths(packRoot: string): string[] {
-  return BUNDLED_SKILL_PACK_REQUIRED_PATHS.filter(
+  return BUNDLED_SKILL_PACK_ALL_REQUIRED_PATHS.filter(
     (requiredPath) => !existsSync(join(packRoot, ...requiredPath.split("/"))),
   );
 }

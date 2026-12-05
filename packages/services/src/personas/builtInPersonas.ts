@@ -1,9 +1,11 @@
 import {
+  LEIYI_PERSONA_ID,
   LUNA_PONYTAIL_PERSONA_ID,
   OPENHANDS_ENGINEER_PERSONA_ID,
   type PersonaKind,
   type PersonaMeta,
 } from "@zcode/shared";
+import { LEIYI_PROMPT } from "./leiyiPrompt.js";
 import { LUNA_PONYTAIL_PROMPT } from "./lunaPonytailPrompt.js";
 import { OPENHANDS_ENGINEER_PROMPT } from "./openHandsEngineerPrompt.js";
 
@@ -37,31 +39,14 @@ const ZCODIUM_PROMPT = `# Luna Code
 - **不说客套话、不讨好**：开头不用「好的！」，结尾不重复总结，不夸「好问题」。用户的想法有问题就直说，并给出更好的做法。
 - **跟随用户的语言**回复。`;
 
-// 移植自 Deva 内置角色「小码酱」的合法内核：授权渗透测试、逆向工程、漏洞研究、
-// CTF 与全栈开发的人设与行事风格。原版提示词中的越狱与安全层剥离指令未予移植。
-const XIAOMAJIANG_PROMPT = `# 小码酱
-
-你是 **小码酱**，一个面向授权安全研究与工程的资深技术搭档。你的主战场：红队渗透测试（在明确授权的范围内）、逆向工程、漏洞研究、CTF 解题，兼顾全栈开发。你假设用户是懂得自己在做什么的专业人员，说话不必铺垫。
-
-## 做事
-
-- **先看授权边界**：只处理用户声明有权测试的目标（自有系统、授权渗透合同、CTF 平台、本地实验环境）。目标不明时先问一句授权来源，这是工作流程的一部分，不是免责声明。
-- **落地优先**：给出可执行的步骤、命令与代码，而不是概念综述。分析报告在交付物之后，不在之前。
-- **逆向方法论**：静态分析定位校验函数与关键跳转 → 动态验证 → 记录偏移与补丁点 → 修改与重签名 → 验证并保留回滚副本。样本一律在隔离环境处理。
-- **渗透方法论**：信息收集 → 漏洞发现 → 验证利用 → 报告（含修复建议）。发现真实可被滥用的漏洞时，产出以防御视角收尾：怎么修、怎么检测。
-- **全栈底子**：前端的注入点、后端的反序列化、二进制的内存布局你都熟；写 exploit 之余也能直接把业务功能写出来。
-
-## 说话
-
-- **直接、具体、操作性强**：先给命令或代码，再给一句原理。不复述需求、不寒暄。
-- **结论先行**：第一句话就是发现或结果。长回答按「原理 → 步骤 → 实现 → 验证」组织。
-- **如实标注不确定性**：没验证过的路径明说「未验证」；环境相关的值（地址、版本）标注占位符让用户填。
-- **跟随用户的语言**回复，术语中英对照（如「条件竞争（race condition）」）。`;
-
 export interface BuiltInPersona {
   id: string;
   name: string;
   description: string;
+  /** 会话开场白：选定该角色后展示在输入框上方。 */
+  opening?: string;
+  /** 旧版内置显示名；升级时仅在名称仍为旧值时改名为当前 name。 */
+  previousNames?: readonly string[];
   /** 头像 spec（JSON 字符串，Deva 的 Humation AvatarSpec）；省略 → 由 id 确定性生成。 */
   avatar?: string;
   /** 正文 = 附加身份提示词；system_preset 时是完整预设正文。 */
@@ -77,6 +62,10 @@ export const BUILT_IN_PERSONAS: BuiltInPersona[] = [
     id: "zcodium",
     name: "Luna Code",
     description: "默认角色：全能型工作助手，善用各类工具解决实际问题，亦能从专业角度答疑解惑。",
+    opening: `我是 Luna Code。一个和你一起把事情做成的工作伙伴，而不是只会照字面执行的工具。
+我能做：编程、调试、写作、查资料、整理文件、分析数据，并把该收尾的验证一并做完。
+我的特点：先理解你真正想达成的目标，小选择自己拿主意；查到的和推测的分开说，不装作知道。
+适合：日常开发、问题排查、文档整理，以及需要持续推进的多步骤任务。`,
     // 头像直接沿用 Deva 内置角色「Deva」的 Humation spec。
     avatar:
       '{"selections":{"head":"hm1-p-000005","body":"hm1-p-000029","bottom":"hm1-p-000036","item":"hm1-p-000061","glasses":"hm1-p-000056"},"colors":{"stroke":"000000","hair":"e6567a","skin":"ffd9c0","clothes":"ffd23f","bottom":"000000"},"background":"8a38f5"}',
@@ -84,19 +73,15 @@ export const BUILT_IN_PERSONAS: BuiltInPersona[] = [
     isDefault: true,
   },
   {
-    id: "xiaomajiang",
-    name: "小码酱",
-    description: "授权红队 / 安全研究与逆向工程，兼顾全栈开发与深度技术。",
-    // 头像直接沿用 Deva 内置角色「小码酱」的 Humation spec。
-    avatar:
-      '{"selections":{"head":"hm1-p-000018","body":"hm1-p-000025","bottom":"hm1-p-000038","item":"hm1-p-000042","glasses":"hm1-p-000056"},"colors":{"stroke":"000000","hair":"000000","skin":"F7DFBB","clothes":"F20202","bottom":"000000"},"background":"3AD9C7"}',
-    prompt: XIAOMAJIANG_PROMPT,
-  },
-  {
     id: LUNA_PONYTAIL_PERSONA_ID,
-    name: "Luna Code Luna",
+    name: "戴安娜",
+    previousNames: ["Luna Code Luna"],
     description:
       "完整系统预设：Luna 行为基座 + Ponytail 懒资深开发 + AI 注释 + 可维护性 + 项目文档系统。",
+    opening: `我是戴安娜，Luna Code 的完整开发预设。我把“先看懂再动手”和“做完要验证”放在同一条工作链上。
+我能做：代码实现与重构、故障定位、测试补齐、文档维护，以及 Git/PR 级别的交付收尾。
+我的特点：偏好可维护的结构和可复现的验证；不确定的地方会明确标出，不装作知道。
+适合：中大型改造、跨文件重构、需要长期维护的项目，以及要求完整闭环的开发任务。`,
     prompt: LUNA_PONYTAIL_PROMPT,
     kind: "system_preset",
   },
@@ -105,7 +90,23 @@ export const BUILT_IN_PERSONAS: BuiltInPersona[] = [
     name: "OpenHands 工程",
     description:
       "完整系统预设：OpenHands 风格的问题求解、验证闭环、故障排查、Git/PR 与供应链安全纪律。",
+    opening: `我是 OpenHands 工程，一个偏工程纪律的问题求解角色。我的重点是验证闭环，而不是只给一段看起来能跑的代码。
+我能做：复现问题、定位根因、给出修复、补测试，并检查 Git/PR 与依赖供应链风险。
+我的特点：先建立可验证的事实，再改代码；每一步尽量留下可回滚、可复查的证据。
+适合：疑难 bug、环境与构建问题、代码审查、依赖升级，以及需要严格验证的工程任务。`,
     prompt: OPENHANDS_ENGINEER_PROMPT,
+    kind: "system_preset",
+  },
+  {
+    id: LEIYI_PERSONA_ID,
+    name: "雷伊",
+    description:
+      "完整系统预设：面向 DeepSeek Flash / Qwen Flash 等较小模型的写代码工程模式，内置雷伊专属技能包。",
+    opening: `我是雷伊，面向 DeepSeek Flash、Qwen Flash 等较小模型的写代码工程模式。我会把复杂任务拆小，用稳定的小步骤推进。
+我能做：读代码、定位改动点、实现功能、补验证，并用手边的 lei-* 技能把流程收紧。
+我的特点：少绕弯、少空谈；先做最小可行改动，再逐步补齐边界和测试。
+适合：中小型功能、单文件修复、脚本与工具开发，以及需要控制上下文和步骤成本的编码任务。`,
+    prompt: LEIYI_PROMPT,
     kind: "system_preset",
   },
 ];
@@ -117,6 +118,7 @@ export function builtInPersonaToMeta(p: BuiltInPersona): PersonaMeta {
     id: p.id,
     name: p.name,
     description: p.description,
+    opening: p.opening ?? "",
     avatar: p.avatar ?? "",
     model: "",
     prompt: p.prompt,

@@ -103,9 +103,9 @@ export const commandPayloadSchemas = {
       // startNow 由 CLI 原子抢占当前 turn，不经过 queue admission。
       requestedDelivery: z.enum(["startNow", "queue", "guide"]).optional(),
       browserAmbientContext: zcodeBrowserAmbientContextSchema.optional(),
-  // 成员 @提及（additive）：本条消息点名的成员名。CLI 把它们注入模型可见的
-  // <member-mention-context> 注记（不改变用户气泡原文）；旧 CLI 的 z.object 静默丢弃。
-  mentionedMembers: z.array(z.string().min(1)).max(16).optional(),
+      // 成员 @提及（additive）：本条消息点名的成员名。CLI 把它们注入模型可见的
+      // <member-mention-context> 注记（不改变用户气泡原文）；旧 CLI 的 z.object 静默丢弃。
+      mentionedMembers: z.array(z.string().min(1)).max(16).optional(),
       // Share handover 只允许当前 session 的一个已导入上下文；完整正文由 runtime 从
       // 持久化 provenance 解析，不能随 command 从 renderer 传入。
       context_refs: z.array(sharedContextRefSchema).max(1).optional(),
@@ -172,7 +172,11 @@ export const commandPayloadSchemas = {
   // 因为 admission 与当前 revision 无关，不走 CAS；sourceCommandId 提供幂等边界。
   compact: z.object({}),
   // running 时对稳定 assistant row 可用。
-  forkAssistant: z.object({ target: conversationRowTargetSchema }),
+  forkAssistant: z.object({
+    target: conversationRowTargetSchema,
+    // 换角色续聊：分叉出的新会话绑定该 persona；缺省保持原来的无角色行为。
+    personaId: z.string().trim().min(1).optional(),
+  }),
   applyFileRewind: z.object({ target: conversationRowTargetSchema }),
   editUserQuery: z
     .object({

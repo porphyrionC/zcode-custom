@@ -14,7 +14,7 @@
 
 以 1.16.3 连接 Linux x64 为例：
 
-1. 在可联网机器上打开 <https://github.com/ZCodium-project/ZCodium/releases/tag/v1.16.3>。
+1. 在可联网机器上打开 <https://github.com/porphyrionC/zcode-custom/releases/tag/v1.16.3>。
 2. 下载 `source-server-release.json` 与 `zcode-server-linux-x64.tar.gz`，保持原文件名并放在同一个目录。Linux ARM64 换为 `zcode-server-linux-arm64.tar.gz`；macOS 对应 darwin 文件。
 3. 将目录复制到运行桌面应用的内网机器，不必提前传到服务器。
 4. 在添加 SSH 的连接设置中，点击「导入离线运行时」并选择该目录。

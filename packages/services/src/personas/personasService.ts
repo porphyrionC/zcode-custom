@@ -103,6 +103,7 @@ async function refreshBuiltInPromptBaselines(): Promise<void> {
         composePersonaMd({
           name: parsed.name,
           description: parsed.description,
+          opening: parsed.opening,
           avatar: parsed.avatar,
           model: parsed.model,
           prompt: def.prompt,
@@ -128,6 +129,7 @@ function scalar(value: string): string {
 function composePersonaMd(input: {
   name: string;
   description: string;
+  opening?: string;
   avatar?: string;
   model: string;
   prompt: string;
@@ -135,6 +137,7 @@ function composePersonaMd(input: {
 }): string {
   const lines = ["---", `name: ${scalar(input.name)}`];
   if (input.description) lines.push(`description: ${scalar(input.description)}`);
+  if (input.opening) lines.push(`opening: ${scalar(input.opening)}`);
   if (input.avatar) lines.push(`avatar: ${scalar(input.avatar)}`);
   if (input.model) lines.push(`model: ${scalar(input.model)}`);
   if (input.kind && input.kind !== "identity") lines.push(`kind: ${scalar(input.kind)}`);
@@ -170,6 +173,7 @@ function parsePersonaMd(id: string, raw: string): Omit<PersonaMeta, "builtIn"> {
       id,
       name: fields.name || id,
       description: fields.description ?? "",
+      opening: fields.opening ?? "",
       avatar: fields.avatar ?? "",
       model: fields.model ?? "",
       prompt: body.trim(),
@@ -180,6 +184,7 @@ function parsePersonaMd(id: string, raw: string): Omit<PersonaMeta, "builtIn"> {
     id,
     name: id,
     description: "",
+    opening: "",
     avatar: "",
     model: "",
     prompt: raw.trim(),
@@ -278,6 +283,7 @@ export function createPersonasService(): IPersonasService {
       const md = composePersonaMd({
         name,
         description: (input.description ?? "").trim(),
+        opening: (input.opening ?? "").trim(),
         avatar: (input.avatar ?? "").trim(),
         model: (input.model ?? "").trim(),
         prompt: input.prompt ?? "",
@@ -291,6 +297,7 @@ export function createPersonasService(): IPersonasService {
           id,
           name,
           description: (input.description ?? "").trim(),
+          opening: (input.opening ?? "").trim(),
           avatar: (input.avatar ?? "").trim(),
           model: (input.model ?? "").trim(),
           prompt: input.prompt ?? "",
@@ -322,8 +329,38 @@ export function createPersonasService(): IPersonasService {
   };
 }
 
+/**
+ * 已下线的内置角色清理。
+ * 只删除仍是产品内置版（显示名为「小码酱」）的种子文件；用户主动改过名字的保留为自定义角色。
+ */
+async function removeRetiredBuiltInPersonas(): Promise<void> {
+  const retired: ReadonlyArray<{ id: string; builtInName: string }> = [
+    { id: "xiaomajiang", builtInName: "小码酱" },
+  ];
+  const state = await readSeededState();
+  let changed = false;
+  for (const item of retired) {
+    try {
+      const raw = await readFile(personaFile(item.id), "utf-8");
+      const parsed = parsePersonaMd(item.id, raw);
+      if (parsed.name !== item.builtInName) continue;
+      await rm(personaFile(item.id), { force: true });
+      changed = true;
+    } catch {
+      /* 文件不存在 → 无需清理 */
+    }
+    if (state.seeded[item.id]) {
+      delete state.seeded[item.id];
+      delete state.seededPrompt[item.id];
+      changed = true;
+    }
+  }
+  if (changed) await writeSeededState(state);
+}
+
 /** 首启种子：幂等 + 防复活（按 .seeded.json 记录；用户删过的不重种）+ 内置提示词跟随新版。 */
 export async function ensureSeededPersonas(): Promise<void> {
+  await removeRetiredBuiltInPersonas();
   const state = await readSeededState();
   let changed = false;
   for (const def of BUILT_IN_PERSONAS) {
@@ -345,6 +382,7 @@ export async function ensureSeededPersonas(): Promise<void> {
       composePersonaMd({
         name: def.name,
         description: def.description,
+        opening: def.opening ?? "",
         avatar: def.avatar ?? "",
         model: "",
         prompt: def.prompt,
@@ -359,9 +397,40 @@ export async function ensureSeededPersonas(): Promise<void> {
   if (changed) await writeSeededState(state);
   // 已种入但基线缺失/提示词有新版：跟随（用户改过的不动）。
   await refreshBuiltInPromptBaselines();
+  // 内置角色的显示名随产品改名（如 Luna Code Luna → 戴安娜）：仅当用户没有改过名字时跟随。
+  await migrateBuiltInNames();
   // 内置角色头像回填：旧版本种入的文件没有 avatar 字段，写入新版默认 spec
   // （只补空值——用户/编辑器之后的改动不覆盖）。
   await backfillBuiltInAvatars();
+  // 开场白字段是后加的：旧版本种入的内置文件没有该字段，仅补空值。
+  await backfillBuiltInOpenings();
+}
+
+/** 内置角色改名迁移：当前文件里的 name 仍是旧内置名时才改，用户自定义名不动。 */
+async function migrateBuiltInNames(): Promise<void> {
+  for (const def of BUILT_IN_PERSONAS) {
+    if (!def.previousNames?.length) continue;
+    try {
+      const raw = await readFile(personaFile(def.id), "utf-8");
+      const parsed = parsePersonaMd(def.id, raw);
+      if (!def.previousNames.includes(parsed.name)) continue;
+      await writeFile(
+        personaFile(def.id),
+        composePersonaMd({
+          name: def.name,
+          description: parsed.description,
+          opening: parsed.opening,
+          avatar: parsed.avatar,
+          model: parsed.model,
+          prompt: parsed.prompt,
+          kind: parsed.kind,
+        }),
+        "utf-8",
+      );
+    } catch {
+      /* 文件不存在或读写失败 → 跳过 */
+    }
+  }
 }
 
 /** 给 avatar 为空的内置角色文件补上默认头像 spec；其余字段原样保留。 */
@@ -377,7 +446,39 @@ async function backfillBuiltInAvatars(): Promise<void> {
         composePersonaMd({
           name: parsed.name,
           description: parsed.description,
+          opening: parsed.opening,
           avatar: def.avatar,
+          model: parsed.model,
+          prompt: parsed.prompt,
+          kind: parsed.kind,
+        }),
+        "utf-8",
+      );
+    } catch {
+      /* 文件不存在（用户删了内置角色）或读写失败 → 跳过 */
+    }
+  }
+}
+
+/** 给 opening 为空的内置角色文件补上默认开场白；其余字段原样保留。 */
+async function backfillBuiltInOpenings(): Promise<void> {
+  for (const def of BUILT_IN_PERSONAS) {
+    if (!def.opening) continue;
+    try {
+      const raw = await readFile(personaFile(def.id), "utf-8");
+      const parsed = parsePersonaMd(def.id, raw);
+      if (parsed.opening) continue;
+      // 用户手写/改写的文件不属于内置种子，不能因为补字段而被改写；
+      // 仅改名（如「柠檬: OpenHands 工程」）或提示词仍是内置原文的角色仍可安全补开场白。
+      const keepsBuiltInName = parsed.name === def.name || parsed.name.includes(def.name);
+      if (!keepsBuiltInName && promptHash(parsed.prompt) !== promptHash(def.prompt)) continue;
+      await writeFile(
+        personaFile(def.id),
+        composePersonaMd({
+          name: parsed.name,
+          description: parsed.description,
+          opening: def.opening,
+          avatar: parsed.avatar,
           model: parsed.model,
           prompt: parsed.prompt,
           kind: parsed.kind,

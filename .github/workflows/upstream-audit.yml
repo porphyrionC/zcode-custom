@@ -29,7 +29,7 @@ jobs:
         run: |
           set -euo pipefail
           HEAD_SHA=$(gh api repos/zai-org/ZCode/commits/main --jq '.sha')
-          LAST_BODY=$(gh issue list --repo ZCodium-project/ZCodium --label upstream-audit --state all --limit 1 --json body --jq '.[0].body // ""')
+          LAST_BODY=$(gh issue list --repo ${{ github.repository }} --label upstream-audit --state all --limit 1 --json body --jq '.[0].body // ""')
           BASE_SHA=$(printf '%s' "$LAST_BODY" | grep -oE '[0-9a-f]{40}' | tail -1 || true)
           echo "upstream_head=$HEAD_SHA"
           echo "last_audited=${BASE_SHA:-<none>}"
@@ -106,11 +106,11 @@ jobs:
           use_github_token: true
           share: false
           prompt: |
-            你是 ZCodium 仓库的「上游审计机器人」。ZCodium 是 zai-org/ZCode（下称「上游」）的独立审计 fork，已移除官方监控与遥测，并逐提交审阅上游改动。
+            你是 Luna Code 仓库的「上游审计机器人」。Luna Code 是 zai-org/ZCode（下称「上游」）的独立审计 fork，已移除官方监控与遥测，并逐提交审阅上游改动。
             你的任务：审计上游的新 commit，创建中英双语审计 issue，创建中英双语同步 PR 把改动同步到本仓库，并登记 draft 测试版构建参数。
 
             ## 环境（已就绪，直接用）
-            - 本仓库：ZCodium-project/ZCodium，当前工作区是 main 的检出。
+            - 本仓库：${{ github.repository }}，当前工作区是 main 的检出。
             - upstream remote 已配置并已 fetch，可直接引用 `upstream/main`。
             - `gh` CLI 已认证，可创建 issue / label / 评论 / PR，可查询历史。
             - git 提交身份已配置。
@@ -125,7 +125,7 @@ jobs:
 
             ## 步骤 1：确定增量范围
             1. 查询历史审计 issue（含已关闭）：
-               `gh issue list --repo ZCodium-project/ZCodium --label upstream-audit --state all --limit 20 --json number,title,body,createdAt`
+               `gh issue list --repo ${{ github.repository }} --label upstream-audit --state all --limit 20 --json number,title,body,createdAt`
                - 取 createdAt 最新的一条，从正文中找「审计范围 / Audit range」行，格式：`<起始SHA>..<结束SHA>`，取结束 SHA 作为增量基准。
                - 如果最新 issue 里没有该行，就继续往更早的找；都没有则走第 2 步。
             2. 如果没有可用基准：基准 SHA = `git merge-base origin/main upstream/main`（fork 分叉点）。
@@ -164,7 +164,7 @@ jobs:
             ## 步骤 3：创建审计 issue（仅在步骤 1 确有新 commit 时）
             - 标题：`【Audit-Official-Repo-Commit-<当天UTC日期 YYYY-MM-DD>】<中文摘要> / <English summary>`。
               示例：【Audit-Official-Repo-Commit-2026-09-23】上游 v3.14.3：9 项改动，2 项含遥测已剥离 / Upstream v3.14.3: 9 changes, 2 with telemetry stripped
-            - 正文先写入临时文件，再用 `gh issue create --repo ZCodium-project/ZCodium --label upstream-audit --title "<标题>" --body-file <文件>` 创建。
+            - 正文先写入临时文件，再用 `gh issue create --repo ${{ github.repository }} --label upstream-audit --title "<标题>" --body-file <文件>` 创建。
             - 正文模板（严格遵守，尤其「审计范围」行必须原样保留）：
 
               @SudoUserReal
@@ -202,7 +202,7 @@ jobs:
               - `pnpm lint` → 记录 `Found ... warnings and ... errors`
               - 存在对应回归测试时运行（如 no-telemetry）并记录通过数
             - 提交并推送：`git push -u origin <分支名>`。
-            - 创建 PR（正文先写入临时文件，用 `gh pr create --repo ZCodium-project/ZCodium --base main --head <分支名> --title "<标题>" --body-file <文件>`）：
+            - 创建 PR（正文先写入临时文件，用 `gh pr create --repo ${{ github.repository }} --base main --head <分支名> --title "<标题>" --body-file <文件>`）：
               - 标题：`[上游同步] <YYYY-MM-DD>：<中文摘要> / [Upstream Sync] <YYYY-MM-DD>: <English summary>`
               - 正文模板（中英双语）：
 
@@ -272,7 +272,7 @@ jobs:
           > 本版本由 \`upstream-audit\` 工作流根据同步分支 \`$BRANCH\`（zai-org/ZCode 上游 commit \`$UPSTREAM_SHA\`）自动构建，未经人工验证，仅供测试。
           > This build was generated automatically by the \`upstream-audit\` workflow from sync branch \`$BRANCH\` (upstream zai-org/ZCode commit \`$UPSTREAM_SHA\`). It has not been manually verified and is for testing only.
           >
-          > **建议下载正式版 / Please download the stable release**: https://github.com/ZCodium-project/ZCodium/releases/latest
+          > **建议下载正式版 / Please download the stable release**: https://github.com/${{ github.repository }}/releases/latest
           EOF
           )
           PAYLOAD=$(jq -n --arg ref "$BRANCH" --arg version "$VERSION" --arg notice "$NOTICE" \

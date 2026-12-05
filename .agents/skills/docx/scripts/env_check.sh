@@ -1,5 +1,5 @@
 # Modified by ZCode: locale advisory messages referred to the upstream host product's daemon by
-# name; reworded to 'the host application' so the diagnostics stay accurate in ZCodium. No logic
+# name; reworded to 'the host application' so the diagnostics stay accurate in Luna Code. No logic
 # change.
 
 

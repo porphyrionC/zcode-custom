@@ -28,8 +28,8 @@ const UPDATE_FEED_URL_SWITCH = "--zcode-update-feed-url";
 // 运行时必须显式配置 generic feed；打包产物里的 app-update.yml 只是 electron-builder
 // 的构建占位，不能再作为实际更新源（#88：localhost 占位曾导致所有打包版检查更新失败）。
 const DEFAULT_UPDATE_FEED_URL =
-  "https://github.com/ZCodium-project/ZCodium/releases/latest/download/";
-const MANUAL_UPDATE_DOWNLOAD_URL = "https://github.com/ZCodium-project/ZCodium/releases/latest";
+  "https://github.com/porphyrionC/zcode-custom/releases/latest/download/";
+const MANUAL_UPDATE_DOWNLOAD_URL = "https://github.com/porphyrionC/zcode-custom/releases/latest";
 let manualDownloadInFlight: Promise<void> | null = null;
 const DEV_AUTO_UPDATE_ENV = "ZCODE_AUTO_UPDATE_DEV";
 const DEV_AUTO_UPDATE_SWITCH = "--zcode-auto-update-dev";

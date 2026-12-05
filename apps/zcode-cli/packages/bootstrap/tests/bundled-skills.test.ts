@@ -17,6 +17,7 @@ vi.mock("../src/app/bundled-plugins.js", async (importOriginal) => {
 });
 
 const {
+  BUNDLED_SKILL_PACK_ALL_REQUIRED_PATHS,
   BUNDLED_SKILL_PACK_REQUIRED_PATHS,
   DYNAMIC_WORKFLOW_SKILL_NAME,
   SEA_BUNDLED_SKILL_ASSET_PREFIX,
@@ -99,7 +100,7 @@ function seaModuleFor(pack: FakeSeaPack): SeaModuleLike {
 }
 
 const COMPLETE_PACK = Object.fromEntries(
-  BUNDLED_SKILL_PACK_REQUIRED_PATHS.map((path) => [path, `# ${path}\n`]),
+  BUNDLED_SKILL_PACK_ALL_REQUIRED_PATHS.map((path) => [path, `# ${path}\n`]),
 );
 
 describe("resolveBundledSkillRoots", () => {

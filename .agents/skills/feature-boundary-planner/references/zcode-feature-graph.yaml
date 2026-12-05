@@ -5523,7 +5523,7 @@ nodes:
       - file: "packages/ui/src/i18n/IntlProvider.tsx"
         symbol: "ZCodeIntlProvider"
     invariants:
-      - "When no account is connected, the profile trigger displays the ZCodium brand and its footer menu never exposes an account login/connect entry."
+      - "When no account is connected, the profile trigger displays the Luna Code brand and its footer menu never exposes an account login/connect entry."
       - "Model-provider OAuth/API Key authentication remains owned by provider settings and the existing command flow, not the footer account menu."
       - "The footer locale shortcut includes system plus every supported locale (zh-CN, en-US, fa-IR) and commits through the same parent-owned locale preference as Settings."
   - id: "surface.sidebar-footer-profile-locale"

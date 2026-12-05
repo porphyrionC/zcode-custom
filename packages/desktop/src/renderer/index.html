@@ -66,9 +66,11 @@
       }
 
       .startup-logo {
+        display: block;
         width: 56px;
-        height: auto;
-        color: #ffffff;
+        height: 56px;
+        border-radius: 14px;
+        object-fit: contain;
       }
 
       @keyframes startup-logo-pop {
@@ -115,36 +117,7 @@
       aria-label="Loading..."
     >
       <div class="startup-logo-shell">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="118"
-          height="100"
-          fill="none"
-          viewBox="176 224 712 608"
-          class="startup-logo"
-          aria-hidden="true"
-        >
-          <!-- 品牌 Z 用图标同款对角渐变（天蓝→靛紫），不再使用白色 currentColor。 -->
-          <defs>
-            <linearGradient
-              id="startup-z-gradient"
-              x1="712"
-              y1="224"
-              x2="300"
-              y2="800"
-              gradientUnits="userSpaceOnUse"
-            >
-              <stop offset="0" stop-color="#38bdf8" />
-              <stop offset="1" stop-color="#818cf8" />
-            </linearGradient>
-          </defs>
-          <path fill="url(#startup-z-gradient)" d="M184 224H512L453 308Q439 328 415 328H184Z" />
-          <path fill="url(#startup-z-gradient)" d="M584 224H832L424 800H176Z" />
-          <path
-            fill="url(#startup-z-gradient)"
-            d="M536 720L600 656L648 704L824 528L888 592L648 832Z"
-          />
-        </svg>
+        <img src="./luna-code-icon.png" alt="" class="startup-logo" draggable="false" />
       </div>
     </div>
     <script type="module">

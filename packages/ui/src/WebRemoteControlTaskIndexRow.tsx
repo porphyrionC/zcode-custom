@@ -99,7 +99,7 @@ export function WebRemoteControlTaskIndexRow({
       className={cn(
         "group/task-item relative flex w-full cursor-pointer items-center gap-2 rounded-lg text-left transition-[background-color,border-color,box-shadow]",
         rowDisabled && "cursor-wait opacity-80",
-        isActive ? "bg-selected" : "hover:bg-surface-hover",
+        isActive ? "bg-task-active" : "hover:bg-surface-hover",
       )}
     >
       {/* Bugfix: 宽屏 Web 远控任务行现在统一由 listWorkspaces() 事实源渲染。
@@ -136,7 +136,10 @@ export function WebRemoteControlTaskIndexRow({
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="min-w-0 flex h-6 flex-wrap items-center gap-1.5">
             <span
-              className="min-w-0 flex-1 truncate text-ui-base text-foreground"
+              className={cn(
+                "min-w-0 flex-1 truncate text-ui-base",
+                isActive ? "text-task-active-foreground" : "text-foreground",
+              )}
               title={taskTitle}
             >
               {taskTitle}

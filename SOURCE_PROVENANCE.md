@@ -1,13 +1,12 @@
 # Source provenance and license
 
-Luna Code is a custom build derived from the **ZCodium audit fork**, which was forked from Zhipu's open-source [zai-org/ZCode](https://github.com/zai-org/ZCode).
+Luna Code is a custom build derived from the upstream audit fork, which was forked from Zhipu's open-source [zai-org/ZCode](https://github.com/zai-org/ZCode).
 
 ## License inheritance
 
 - No new license is introduced by this repository.
 - The original **MIT License** is retained in [LICENSE](LICENSE).
-- The copyright notice remains with the original **ZCodium contributors**:
-  `Copyright (c) 2026 ZCodium contributors`.
+- The copyright notice remains with the original contributors, as recorded in [LICENSE](LICENSE).
 - Third-party and upstream notices remain in [NOTICE.md](NOTICE.md), [NOTICE.zh-CN.md](NOTICE.zh-CN.md) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Public source
@@ -21,4 +20,4 @@ Luna Code is a custom build derived from the **ZCodium audit fork**, which was f
 - Base audit fork: <https://github.com/ZCodium-project/ZCodium>
 - Upstream open source: <https://github.com/zai-org/ZCode>
 - Luna Code adds its own brand, role system, session memo, UI customizations and documentation on top of that base.
-- Luna Code is not an official distribution of ZCodium or ZCode.
+- Luna Code is not an official distribution of the upstream audit project or ZCode.

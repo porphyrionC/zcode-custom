@@ -65,7 +65,7 @@ export function resolveRemoteCdnBaseUrls(options: ResolveRemoteCdnOptions = {}):
     );
   }
 
-  return [`https://github.com/ZCodium-project/ZCodium/releases/download/v${version}`];
+  return [`https://github.com/porphyrionC/zcode-custom/releases/download/v${version}`];
 }
 
 export function resolvePrimaryRemoteCdnBaseUrl(

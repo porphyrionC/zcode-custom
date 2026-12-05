@@ -206,6 +206,11 @@ html[data-document-hidden] *::after {
   --color-border-hover: color-mix(in oklab, var(--color-neutral-950) 20%, transparent);
   --color-hover: var(--color-neutral-200);
   --color-selected: color-mix(in oklab, var(--color-neutral-950) 10%, transparent);
+  /* 左栏当前会话行：浅蓝底 + 蓝色标题；深色主题继续沿用 selected/foreground。 */
+  --color-task-active: var(--color-selected);
+  --color-task-active-foreground: var(--color-foreground);
+  /* 用户消息气泡：浅色主题用浅蓝底，深色主题继续沿用 surface。 */
+  --color-user-input-bubble: var(--color-surface);
   --color-header: var(--color-neutral-100);
   --color-panel: var(--color-neutral-100);
   --color-sidebar: var(--color-neutral-100);
@@ -495,7 +500,7 @@ html[data-document-hidden] *::after {
   /* 页面底色纯白（原 #f8f8f8）：对话页等所有 bg-background 面统一为白色。 */
   --color-background: #ffffff;
   /* Windows/Web 外壳底色（侧边栏缝隙、面板外圈等可见面）：原 #ececee。 */
-  --color-background-win-alt: #f7f7f8;
+  --color-background-win-alt: #f9fafb;
   --color-background-alt: color-mix(in oklab, var(--color-background) 70%, transparent);
   --color-brand: #000000;
   --color-trajectory-user: #2563eb;
@@ -513,6 +518,11 @@ html[data-document-hidden] *::after {
   --color-border-hover: rgba(13, 13, 13, 0.15);
   --color-hover: rgba(13, 13, 13, 0.05);
   --color-selected: rgba(13, 13, 13, 0.05);
+  /* 当前会话行：取自设计稿的浅蓝底与蓝色标题。 */
+  --color-task-active: #e4edfd;
+  --color-task-active-foreground: #3964fe;
+  /* 用户消息气泡。 */
+  --color-user-input-bubble: #edf3fe;
   --color-header: #ffffff;
   --color-panel: #ffffff;
   --color-sidebar: #f0f0f0;

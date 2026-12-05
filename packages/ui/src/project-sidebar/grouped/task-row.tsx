@@ -36,6 +36,9 @@ import { useTaskInteractionAutoResolutionSnooze } from "@/hooks/useTaskInteracti
 import { useOptionalTabStore } from "@/store/TabStoreProvider.js";
 import { isWorkspaceReadOnly } from "@/store/tabStore.js";
 import { TaskTitleOverflowText } from "@/components/TaskTitleOverflowText.js";
+import { PersonaFace } from "@/components/PersonaFace.js";
+import { usePersonas } from "@/hooks/usePersonas.js";
+import { isHiddenPersonaId } from "@zcode/shared";
 
 function GroupedTaskRowComponent({
   task,
@@ -83,6 +86,11 @@ function GroupedTaskRowComponent({
   tooltipsDisabled?: boolean;
 }) {
   const { intl } = useZCodeIntl();
+  const { personas } = usePersonas();
+  // 会话行只在确有角色绑定时展示头像；默认角色与失效绑定不额外冒出一枚“默认”头像。
+  const persona = task.personaId
+    ? personas.find((item) => item.id === task.personaId && !isHiddenPersonaId(item.id))
+    : undefined;
   const workspaceActionsDisabled = useOptionalTabStore((state) =>
     isWorkspaceReadOnly(state, task.workspacePath, task.workspaceIdentity),
   );
@@ -168,14 +176,23 @@ function GroupedTaskRowComponent({
         dragOverlay
           ? "pointer-events-none cursor-grabbing border border-border bg-background shadow-lg opacity-100"
           : "cursor-pointer",
-        isActive ? "bg-selected" : canShowHoverActions && "hover:bg-surface-hover",
+        isActive ? "bg-task-active" : canShowHoverActions && "hover:bg-surface-hover",
         dragging && "opacity-0",
       )}
     >
       <span className={TASK_GROUP_ROW_LINE_CLASS}>
+        {persona ? (
+          <span
+            aria-label={persona.name}
+            title={persona.name}
+            className="flex size-4 shrink-0 items-center justify-center overflow-hidden rounded-full"
+          >
+            <PersonaFace seed={persona.id} spec={persona.avatar} compact size={16} />
+          </span>
+        ) : null}
         <TaskTitleOverflowText
           as="span"
-          className="text-foreground"
+          className={cn(isActive ? "text-task-active-foreground" : "text-foreground")}
           title={dragOverlay ? undefined : taskTitle}
         >
           {/* Bugfix: grouped task 标题超出时不要显示省略号，右侧渐隐能保留标题连续性，避免和右侧状态元信息挤在一起。 */}
@@ -377,12 +394,25 @@ function GroupedTaskRowComponent({
         "group/task-row",
         TASK_GROUP_ROW_CLASS,
         "cursor-pointer",
-        isActive ? "bg-selected" : "hover:bg-surface-hover",
+        isActive ? "bg-task-active" : "hover:bg-surface-hover",
         dragging && "opacity-0",
       )}
     >
       <span className={TASK_GROUP_ROW_LINE_CLASS}>
-        <TaskTitleOverflowText as="span" className="text-foreground" title={taskTitle}>
+        {persona ? (
+          <span
+            aria-label={persona.name}
+            title={persona.name}
+            className="flex size-4 shrink-0 items-center justify-center overflow-hidden rounded-full"
+          >
+            <PersonaFace seed={persona.id} spec={persona.avatar} compact size={16} />
+          </span>
+        ) : null}
+        <TaskTitleOverflowText
+          as="span"
+          className={cn(isActive ? "text-task-active-foreground" : "text-foreground")}
+          title={taskTitle}
+        >
           {/* Bugfix: grouped task 标题超出时不要显示省略号，右侧渐隐能保留标题连续性，避免和右侧状态元信息挤在一起。 */}
           {taskTitle}
         </TaskTitleOverflowText>

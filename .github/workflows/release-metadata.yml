@@ -61,7 +61,7 @@ jobs:
           gh release view "v$VERSION" --json tagName,isDraft,assets > dist/metadata-rehearsal/release.json
           node -e 'if (JSON.parse(require("node:fs").readFileSync("dist/metadata-rehearsal/release.json")).isDraft !== false) throw new Error("Rehearsal requires a public release")'
           gh release download "v$VERSION" --dir dist/metadata-rehearsal/downloads \
-            --pattern "ZCodium-$VERSION-*" --pattern 'latest*.yml'
+            --pattern "Luna-Code-$VERSION-*" --pattern 'latest*.yml'
       - name: Exercise five producers and the single metadata owner
         run: |
           set -euo pipefail

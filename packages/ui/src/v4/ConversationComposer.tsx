@@ -1974,6 +1974,9 @@ function ConversationComposerImpl({
             open={Boolean(modifierTooltip) || sendTooltipOpen}
             onOpenChange={setSendTooltipOpen}
           >
+            {/* 发送键颜色对齐设计稿：可发送 #3964fe，不可发送 #b0c1ff。
+                Button 基座默认 disabled:opacity-50 会把禁用色混成另一种颜色，
+                这里显式还原不透明度，保证两种状态都精确落色。 */}
             <Button
               type="submit"
               size="icon-md"
@@ -1981,7 +1984,7 @@ function ConversationComposerImpl({
               onClick={handleSendButtonClick}
               data-testid={TID_V4_COMPOSER_SEND}
               aria-label={resolvedSendTooltipTitle}
-              className="cursor-pointer gap-1 rounded-lg bg-brand text-ui-base text-foreground-inverse hover:bg-brand/80"
+              className="cursor-pointer gap-1 rounded-lg bg-[#3964fe] text-ui-base text-foreground-inverse hover:bg-[#3964fe] disabled:bg-[#b0c1ff] disabled:opacity-100"
             >
               {pending ? <Spinner className="size-4" /> : <ArrowUpIcon className="size-4" />}
               <span className="sr-only">{resolvedSendTooltipTitle}</span>
@@ -2095,7 +2098,7 @@ function ConversationComposerImpl({
       style={isBlockedByInteraction ? { display: "none" } : undefined}
       className={cn(
         "chat-composer-region z-20 w-full shrink-0 @container/composer",
-        centered && "max-w-2xl",
+        centered && "mx-auto max-w-2xl",
       )}
     >
       {/* 旧 ChatViewComposer 同款隐藏 file input（web/无 native picker 平台回退）。 */}

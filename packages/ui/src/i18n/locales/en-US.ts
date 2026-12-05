@@ -2624,7 +2624,7 @@ const enUS: Record<string, string> = {
   "settings.themeMode.dark": "Dark",
   "settings.themeMode.zai-light": "Light",
   "settings.themeMode.zai-dark": "Dark",
-    "settings.themeMode.system": "System",
+  "settings.themeMode.system": "System",
   "settings.appearanceTitle": "Appearance",
   "settings.shortcuts.title": "Keyboard Shortcuts",
   "settings.shortcuts.searchPlaceholder": "Search shortcuts",
@@ -2879,7 +2879,7 @@ const enUS: Record<string, string> = {
   "sidebar.settings.theme.light": "Light theme",
   "sidebar.settings.theme.zai-light": "Light theme",
   "sidebar.settings.theme.zai-dark": "Dark theme",
-    "sidebar.settings.theme.dark": "Dark theme",
+  "sidebar.settings.theme.dark": "Dark theme",
   "settings.migration.title": "Migration",
   "settings.migration.sectionTitle": "Claude History Migration",
   "settings.migration.sectionDescription":
@@ -4530,6 +4530,9 @@ const enUS: Record<string, string> = {
   "settings.personas.save": "Save",
   "settings.personas.fieldName": "Name",
   "settings.personas.fieldDescription": "One-line specialty",
+  "settings.personas.fieldOpening": "Opening statement",
+  "settings.personas.fieldOpeningHint":
+    "Shown above the composer for a new session when this persona is selected. Introduce who the role is, what it can do, its traits, and suitable tasks. Leave empty to hide it.",
   "settings.personas.fieldModel": "Preferred model",
   "settings.personas.fieldModelPlaceholder": "providerId:modelId (empty = follow session default)",
   "settings.personas.fieldModelFollowSession": "Follow session default",
@@ -4538,6 +4541,8 @@ const enUS: Record<string, string> = {
   "settings.personas.fieldPrompt": "Persona prompt",
   "settings.personas.fieldPromptHint":
     "Identity, personality, tone and writing style. Safety rules always take precedence; personas never override them.",
+  "chat.personaOpening.ariaLabel": "{name} persona opening",
+  "chat.personaOpening.hint": "Edit this opening statement in Settings → Personas",
   "chat.personaPicker.label": "Persona",
   "chat.personaPicker.hint":
     "A persona applies to new sessions only; existing sessions keep the persona they were created with.",
@@ -4550,6 +4555,14 @@ const enUS: Record<string, string> = {
   "chat.personaPicker.defaultOption": "Default (no persona)",
   "chat.personaPicker.defaultOptionHint":
     "Use Luna Code's native behavior and default system prompt; no persona is attached.",
+  "chat.personaSwitch.switch": "Switch persona",
+  "chat.personaSwitch.unavailable": "Switch persona after the current task finishes",
+  "chat.personaSwitch.noHistory": "This conversation has no forkable message yet",
+  "chat.personaSwitch.confirmTitle": "Switch persona in a new conversation?",
+  "chat.personaSwitch.confirmDescription":
+    "This creates a new conversation that copies the current history and uses «{name}». The old conversation is kept and its cache is untouched. The new conversation must read the copied history on its first request, so that request may cost more input tokens.",
+  "chat.personaSwitch.confirm": "Create and switch",
+  "chat.personaSwitch.failed": "Could not switch persona: {error}",
   "settings.subagents.title": "Subagents",
   "settings.subagents.description":
     "Manage user-level subagent Markdown files consumed by Luna Code Agent.",
@@ -5562,7 +5575,7 @@ const enUS: Record<string, string> = {
   "chat.toolbar.mode.description":
     "Switch the task's permission and execution mode, such as default, plan, or accept edits.",
   "chat.toolbar.thoughtLevel.label": "Reasoning effort",
-    "chat.toolbar.thoughtLevel.tooltip": "Thought level",
+  "chat.toolbar.thoughtLevel.tooltip": "Thought level",
   "chat.toolbar.thoughtLevel.placeholder": "Select reasoning level",
   "chat.toolbar.thoughtLevel.description":
     "Adjust how much the agent thinks before answering. Higher effort is usually steadier but slower.",

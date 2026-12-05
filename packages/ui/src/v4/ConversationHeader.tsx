@@ -32,6 +32,10 @@ export interface ConversationHeaderProps {
   workspaceBadge?: PaneWorkspaceBadge;
   /** 会话绑定的角色 id（一次性绑定；绑定失效时徽标回落默认角色，不改写存储）。 */
   personaId?: string;
+  /** 为已有会话切换角色：分叉一个继承历史的新会话，而不是原地改角色。 */
+  onSwitchPersona?: (personaId: string | undefined) => void;
+  /** 当前不可分叉（如模型运行中）时禁用切换入口。 */
+  switchPersonaDisabled?: boolean;
 }
 
 /**
@@ -43,10 +47,12 @@ function ConversationHeaderImpl({
   onClosePane,
   workspaceBadge,
   personaId,
+  onSwitchPersona,
+  switchPersonaDisabled,
 }: ConversationHeaderProps) {
   const { intl } = useZCodeIntl();
   const hasFloatingActions = Boolean(workspaceBadge) || Boolean(onClosePane);
-  const showPersonaBadge = Boolean(personaId);
+  const showPersonaBadge = Boolean(personaId) || Boolean(onSwitchPersona);
 
   return (
     <>
@@ -54,7 +60,11 @@ function ConversationHeaderImpl({
       {showPersonaBadge ? (
         <div className="pointer-events-none absolute start-2 top-2 z-20 flex items-center">
           <span className="pointer-events-auto">
-            <PersonaBadge personaId={personaId} />
+            <PersonaBadge
+              personaId={personaId}
+              onSwitchPersona={onSwitchPersona}
+              switchDisabled={switchPersonaDisabled}
+            />
           </span>
         </div>
       ) : null}

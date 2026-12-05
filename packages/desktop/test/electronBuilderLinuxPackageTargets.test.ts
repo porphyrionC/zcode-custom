@@ -14,7 +14,7 @@ describe("electron-builder Linux 打包目标", () => {
     // #88：打包产物 app-update.yml 的 publish.url 曾被写成 localhost:8081，
     // 运行时又漏了 setFeedURL，导致所有打包版无法检查更新。
     expect(desktopBuilderConfig.publish?.url).toBe(
-      "https://github.com/ZCodium-project/ZCodium/releases/latest/download/",
+      "https://github.com/porphyrionC/zcode-custom/releases/latest/download/",
     );
   });
 

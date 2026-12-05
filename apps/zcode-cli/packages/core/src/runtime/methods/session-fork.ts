@@ -160,6 +160,7 @@ function buildForkedSessionInput(
   parentSession: SessionInfo,
   forkedSessionId: SessionId,
   kind: "fork" | "selection_side_chat" = "fork",
+  personaId?: string,
 ): CreateSessionInput {
   const now = Date.now();
   return {
@@ -177,6 +178,7 @@ function buildForkedSessionInput(
     titleSource: "generated",
     version: parentSession.version,
     permission: parentSession.permission,
+    ...(personaId ? { personaId } : {}),
     time: {
       created: now,
       updated: now,
@@ -596,6 +598,7 @@ async function commitAtomicConversationFork(
     sourceCommandId: string;
     targetMessageId: MessageId;
     target?: StableConversationForkTarget;
+    personaId?: string;
     traceContext: TraceContext;
     kind?: "fork" | "selection_side_chat";
   },
@@ -746,7 +749,13 @@ async function commitAtomicConversationFork(
         }
       : undefined;
   const committedChild = await store.commitForkBundle({
-    child: buildForkedSessionInput(runtime, options.parentSession, childSessionId, kind),
+    child: buildForkedSessionInput(
+      runtime,
+      options.parentSession,
+      childSessionId,
+      kind,
+      options.personaId,
+    ),
     messages: copiedMessages,
     copySources: {
       messages: Object.fromEntries(
@@ -1083,6 +1092,7 @@ export async function forkStableConversationAtMessage(
     sourceCommandId: options.sourceCommandId,
     target: options.target,
     targetMessageId: options.target.boundaryMessageId as MessageId,
+    ...(options.personaId ? { personaId: options.personaId } : {}),
     traceContext: options.traceContext ?? this.rootTraceContext,
   });
 }

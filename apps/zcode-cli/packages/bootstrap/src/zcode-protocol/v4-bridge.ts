@@ -1326,7 +1326,7 @@ export function createConversationV4Gateway(
     // running stable fork：只走 core transcript copy，再注册 child record。父 runtime、queue、
     // background/continuation inbox 与 shared workspace 均不读取、不停止、不复制。
     forkStableConversation: async (sessionId, options) => {
-      const { goalBoundary, revisionAtDecision, sourceCommandId, target } = options;
+      const { goalBoundary, revisionAtDecision, sourceCommandId, target, personaId } = options;
       const record = context.sessions.get(sessionId);
       if (!record) throw new Error("proto.sessionNotFound");
       const store = context.deps.sessionStore;
@@ -1357,6 +1357,7 @@ export function createConversationV4Gateway(
         goalBoundary,
         sourceCommandId,
         revisionAtDecision,
+        ...(personaId ? { personaId } : {}),
         traceContext: record.traceContext,
       });
       await registerCommittedForkBestEffort(context, record, fork, {

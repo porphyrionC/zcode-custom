@@ -6,7 +6,7 @@ import {
   updateConfig,
   setExecutionState,
 } from "./config.js";
-import { getMode, getPlanEnabled } from "./config.js";
+import { getMode, getPlanEnabled, getSessionPersonaId } from "./config.js";
 import { getSessionModelSelection, setSessionModelSelection } from "./config.js";
 import { getProjectId } from "./config.js";
 import { setWorkingDirectory } from "./config.js";
@@ -207,6 +207,9 @@ export function installAgentRuntimeMethods(ctor: AgentRuntimeConstructor): void 
   proto.getSessionShellSelection = getSessionShellSelection;
   proto.getMode = getMode;
   proto.getPlanEnabled = getPlanEnabled;
+  // 角色绑定回显（冷恢复 meta / 会话头徽标）依赖这个 getter 真正装到 runtime 上；
+  // 只声明在 AgentRuntime 接口里而漏绑，会让 getSessionPersonaId?.() 静默返回 undefined。
+  proto.getSessionPersonaId = getSessionPersonaId;
   proto.getSessionModelSelection = getSessionModelSelection;
   proto.setSessionModelSelection = setSessionModelSelection;
   proto.getProjectId = getProjectId;

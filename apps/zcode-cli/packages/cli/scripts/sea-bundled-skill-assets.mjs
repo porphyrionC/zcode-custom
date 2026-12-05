@@ -17,6 +17,17 @@ export const bundledSkillPackRequiredPaths = [
   "skills/dynamic-workflows/patterns.md",
   "skills/dynamic-workflows/examples.md",
 ];
+// 雷伊角色专属技能包：与 bootstrap/src/app/bundled-skills.ts 的 LEIYI_SKILL_REQUIRED_PATHS 对齐。
+export const leiyiSkillPackRequiredPaths = [
+  "skills/lei-plan/SKILL.md",
+  "skills/lei-verify/SKILL.md",
+  "skills/lei-unstick/SKILL.md",
+  "skills/lei-tdd/SKILL.md",
+  "skills/lei-blueprint/SKILL.md",
+  "skills/lei-blast-radius/SKILL.md",
+  "skills/lei-sharpen/SKILL.md",
+  "skills/lei-principles/SKILL.md",
+];
 
 export const collectSeaBundledSkillAssets = async ({ root, stagingDirectory }) => {
   const packRoot = resolve(root, bundledSkillPackRootPath);
@@ -60,7 +71,7 @@ function assertBundledSkillPack(packRoot) {
   if (!existsSync(join(packRoot, bundledSkillPackSkillsDirectory))) {
     throw new Error(`Missing bundled skill pack at ${packRoot}`);
   }
-  for (const relativePath of bundledSkillPackRequiredPaths) {
+  for (const relativePath of [...bundledSkillPackRequiredPaths, ...leiyiSkillPackRequiredPaths]) {
     const assetPath = join(packRoot, ...relativePath.split("/"));
     if (!existsSync(assetPath)) {
       throw new Error(`Missing bundled skill pack required asset at ${assetPath}`);

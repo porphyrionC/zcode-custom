@@ -27,13 +27,48 @@ export const personaKindSchema = z.enum(PERSONA_KINDS);
 export const LUNA_PONYTAIL_PERSONA_ID = "luna-ponytail";
 /** OpenHands 工程手册移植版：完整系统预设，强调验证闭环、排查、Git/PR 与供应链安全。 */
 export const OPENHANDS_ENGINEER_PERSONA_ID = "openhands-engineer";
+/**
+ * 雷伊：面向 DeepSeek Flash / Qwen Flash 等较小模型的写代码工程模式。
+ * 它带一套角色专属的 lei-* 技能包；技能只在该角色下可见。
+ */
+export const LEIYI_PERSONA_ID = "leiyi";
+/** 雷伊技能名前缀；技能包随 CLI 内置，但不是用户可管理的插件。 */
+export const LEIYI_SKILL_PREFIX = "lei-";
+/** 雷伊首批技能名；prompt、打包必需资产与测试共用这一份清单。 */
+export const LEIYI_SKILL_NAMES = [
+  "lei-plan",
+  "lei-verify",
+  "lei-unstick",
+  "lei-tdd",
+  "lei-blueprint",
+  "lei-blast-radius",
+  "lei-sharpen",
+  "lei-principles",
+] as const;
 export const SYSTEM_PERSONA_IDS = [
   LUNA_PONYTAIL_PERSONA_ID,
   OPENHANDS_ENGINEER_PERSONA_ID,
+  LEIYI_PERSONA_ID,
 ] as const;
+
+/**
+ * 内置但不在角色页/选择器展示的角色。
+ * `zcodium` 是历史默认 persona（品牌名为 Luna Code）：保留定义用于默认回落和
+ * 老会话绑定兼容，但不再作为可选角色显示。
+ */
+export const HIDDEN_BUILT_IN_PERSONA_IDS = ["zcodium"] as const;
+
+export function isHiddenPersonaId(id: string | undefined): boolean {
+  return id !== undefined && (HIDDEN_BUILT_IN_PERSONA_IDS as readonly string[]).includes(id);
+}
 
 export function isSystemPresetPersonaId(id: string | undefined): boolean {
   return id !== undefined && (SYSTEM_PERSONA_IDS as readonly string[]).includes(id);
+}
+
+/** 是否为雷伊专属技能名。用于 persona 级技能可见性与加载限制。 */
+export function isLeiyiSkillName(name: string | undefined): boolean {
+  return typeof name === "string" && name.startsWith(LEIYI_SKILL_PREFIX);
 }
 
 export const personaMetaSchema = z.object({
@@ -43,6 +78,8 @@ export const personaMetaSchema = z.object({
   name: z.string().min(1),
   /** 专长，一句话。 */
   description: z.string(),
+  /** 会话开场白：选定该角色后展示在输入框上方；空 = 不展示。 */
+  opening: z.string().optional(),
   /** 头像 spec（JSON 字符串：selections/colors/background）；空串 = 由 id 确定性生成。 */
   avatar: z.string(),
   /** 偏好模型引用 "providerId:modelId"；空串 = 跟随会话默认。 */
@@ -64,6 +101,8 @@ export interface PersonaUpsertInput {
   id?: string;
   name: string;
   description?: string;
+  /** 会话开场白；省略 = 留空。 */
+  opening?: string;
   /** 头像 spec（JSON 字符串）；省略 = 新建留空（由 id 生成）。 */
   avatar?: string;
   model?: string;

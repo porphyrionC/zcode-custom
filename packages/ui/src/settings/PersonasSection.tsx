@@ -11,12 +11,14 @@ import {
 } from "lucide-react";
 import { PersonaFace } from "@/components/PersonaFace.js";
 import { cn } from "@/components/lib/utils.js";
-import { ZCODE_AGENT_PROVIDER, type PersonaMeta, type PersonaUpsertInput } from "@zcode/shared";
-import type { ModelSelectGroup } from "@/ModelConfigSelect.js";
 import {
-  buildRegistryModelSelectGroups,
-  resolveModelDisplayName,
-} from "@/lib/modelSelectionGroups.js";
+  ZCODE_AGENT_PROVIDER,
+  isHiddenPersonaId,
+  type PersonaMeta,
+  type PersonaUpsertInput,
+} from "@zcode/shared";
+import type { ModelSelectGroup } from "@/ModelConfigSelect.js";
+import { buildRegistryModelSelectGroups } from "@/lib/modelSelectionGroups.js";
 import { useModelSelectionServiceView } from "@/hooks/useModelSelectionView.js";
 import { useBaseWorkspaceServices } from "@/hooks/useWorkspaceServices.js";
 import { ModelConfigSelect } from "@/ModelConfigSelect.js";
@@ -58,7 +60,8 @@ export function PersonasSection() {
 
   const t = (id: string): string => intl.formatMessage({ id });
 
-  const filtered = personas.filter((p) => {
+  const visiblePersonas = personas.filter((p) => !isHiddenPersonaId(p.id));
+  const filtered = visiblePersonas.filter((p) => {
     if (!query.trim()) return true;
     const q = query.trim().toLowerCase();
     return p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q);
@@ -294,6 +297,7 @@ function PersonaFormDialog({
   }, [intl, modelSelectionView]);
   const [name, setName] = useState(initial?.name ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
+  const [opening, setOpening] = useState(initial?.opening ?? "");
   const [model, setModel] = useState(initial?.model ?? "");
   const [prompt, setPrompt] = useState(initial?.prompt ?? "");
   const [saving, setSaving] = useState(false);
@@ -308,6 +312,7 @@ function PersonaFormDialog({
         ...(initial ? { id: initial.id } : {}),
         name: name.trim(),
         description: description.trim(),
+        opening: opening.trim(),
         ...(initial?.avatar ? { avatar: initial.avatar } : {}),
         model: model.trim(),
         prompt: prompt.trim(),
@@ -343,6 +348,18 @@ function PersonaFormDialog({
               {t("settings.personas.fieldDescription")}
             </span>
             <Input value={description} onChange={(e) => setDescription(e.target.value)} />
+          </label>
+          <label className="flex flex-col gap-1.5">
+            <span className="text-ui-base font-medium">{t("settings.personas.fieldOpening")}</span>
+            <Textarea
+              rows={4}
+              className="max-h-[24vh]"
+              value={opening}
+              onChange={(e) => setOpening(e.target.value)}
+            />
+            <span className="text-muted-foreground text-ui-xs">
+              {t("settings.personas.fieldOpeningHint")}
+            </span>
           </label>
           <label className="flex flex-col gap-1.5">
             <span className="text-ui-base font-medium">{t("settings.personas.fieldModel")}</span>

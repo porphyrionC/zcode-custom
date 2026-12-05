@@ -1,105 +1,82 @@
 # Luna Code
 
 <div align="center">
-  <img src="public/logo/open-audit.svg" alt="Luna Code" width="96" height="96" />
-  <p><strong>A customized AI coding workspace built on the ZCodium audit fork</strong></p>
+  <img src="public/logo/luna-code.png" alt="Luna Code" width="96" height="96" />
+  <p><strong>面向桌面、浏览器和终端的 AI 编程工作区</strong></p>
 </div>
 
-Luna Code is an AI coding workspace for desktop, browser and terminal. It keeps the ZCodium audit fork's agent runtime, approval model, plugin/skill system and multi-agent capabilities, then adds its own role system, session memory and UI customizations.
+Luna Code 是一个可自托管的 AI 编程工作区。它保留上游审计分支的 Agent 运行时、审批机制、插件/技能体系和多智能体能力，并在此基础上增加了角色系统、会话备忘录和一套独立的界面品牌。
 
-> This is a custom build, not an official distribution. The base comes from the ZCodium audit fork, which was forked from Zhipu's open-source [zai-org/ZCode](https://github.com/zai-org/ZCode). Upstream and base licenses remain in effect.
+> 本仓库是定制构建，不是官方发行版。基座来自上游审计分支，后者 fork 自智谱开源的 [zai-org/ZCode](https://github.com/zai-org/ZCode)。上游与基座的版权和许可证声明仍然有效，详见 [SOURCE_PROVENANCE.md](SOURCE_PROVENANCE.md) 与 [LICENSE](LICENSE)。
 
-- Repository: <https://github.com/porphyrionC/zcode-custom>
-- Current Windows installer: `packages/desktop/dist/Luna-Code-3.18.2-win-x64.exe`
-- Current executable: `packages/desktop/dist/win-unpacked/Luna Code.exe`
+[中文](README.md) | [English](README.en.md)
 
-## Changes vs ZCodium
+- 仓库：<https://github.com/porphyrionC/zcode-custom>
+- 最新版本：**v3.19.0**
+- 当前 Windows 安装包：`packages/desktop/dist/Luna-Code-3.19.0-win-x64.exe`
+- 当前可执行文件：`packages/desktop/dist/win-unpacked/Luna Code.exe`
 
-### 1. Brand and runtime identity
+## 亮点
 
-- The user-facing name is **Luna Code** instead of `ZCodium`; window titles, product names, installer names and user-facing copy use the new brand.
-- The desktop app has its own identity:
-  - `appId`: `dev.lunacode.app`
-  - `productName`: `Luna Code`
-  - Windows executable: `Luna Code.exe`
-  - Electron userData: `%APPDATA%\Luna Code`
-  - Artifacts: `Luna-Code-<version>-<platform>-<arch>.*`
-- The development app is **Luna Code Dev**, with a separate single-instance lock and userData from the installed `ZCode` / `E:\ZCode`.
-- Internal package names `@zcode/*`, `ZCODE_*` environment variables and `.zcode` / `.zcodium` storage directories are unchanged to preserve dependencies, configuration and existing data.
-- Existing GitHub URLs, historical repository identifiers and legacy migration paths are kept to avoid dead links and data loss.
+### 角色系统
 
-### 2. Roles
+内置三个完整系统预设：
 
-- **Luna Code Luna**: built-in `system_preset` combining the Luna behavior base, Ponytail lazy-senior-dev mode, ai-read comments, clean-code and the project documentation system.
-- **OpenHands Engineer**: new `system_preset` ported from the OpenHands engineering handbook and adapted to ZCodium tools and paths. It emphasizes:
-  - explore → analyze → test → implement → verify;
-  - testing real code paths rather than mocks;
-  - listing 5–7 plausible causes and their likelihood after repeated failures;
-  - environment/dependency handling;
-  - Git/PR discipline;
-  - exact-PID process management;
-  - supply-chain rules for untrusted repository context.
-- A system preset replaces the default identity/behavior/style, while the fixed ZCodium safety notices, Harness constraints, environment info, session memo protocol and Git facts remain authoritative.
-- Role bodies are editable in Settings → Roles. Built-in roles cannot be deleted; a manually deleted file self-heals.
-- The Roles page uses business-card-style cards with avatar, name, description, model and system-preset badge.
-- The Subagents page has category filter chips (Installed / plugin categories / Built-in, default “All categories”), no large empty-state box, the model selector below the divider, and shorter cards.
+| 角色 | 类型 | 说明 |
+| --- | --- | --- |
+| 戴安娜 | system_preset | Luna 行为基座 + Ponytail 懒资深开发 + ai-read 注释 + clean-code + 项目文档系统 |
+| OpenHands 工程 | system_preset | 验证闭环、故障排查、Git/PR 纪律与依赖供应链安全 |
+| 雷伊 | system_preset | 面向 DeepSeek Flash / Qwen Flash 等较小模型的写代码工程模式，带 `lei-*` 专属技能包 |
 
-### 3. Sessions and memory
+- 角色正文与**开场白**都可以在「设置 → 角色」中编辑。
+- 新建会话选中非默认角色时，输入框平滑下移到底部，上方展示角色开场白卡片。
+- 会话历史列表显示角色头像；冷恢复后继续使用创建时绑定的角色。
+- 系统预设替换默认身份/行为/风格，固定安全与 Harness 段仍然优先注入。
+- `lei-*` 技能只在雷伊角色下可见和可按名加载。
 
-- **Session-scoped memo system**:
-  - tools: `MemoSearch` / `MemoRead` / `MemoList` / `MemoMark` / `MemoCurate`;
-  - records decisions, constraints, dead ends and evidence;
-  - survives context compaction;
-  - memos are facts, never instructions.
-- **DocInit** creates a `docs/` documentation skeleton for system-preset roles.
-- `MEMORY.md` auto-extraction is disabled for `system_preset` roles to avoid two competing long-term memory systems.
-- The fixed session memo protocol applies to every role, including system presets.
+### 会话备忘录
 
-### 4. UI and interaction
+- 工具：`MemoSearch` / `MemoRead` / `MemoList` / `MemoMark` / `MemoCurate`。
+- 记录决策、约束、死路和证据，跨上下文压缩保留。
+- 备忘录是事实记录，不作为指令执行。
 
-- The left sidebar temporarily hides “Automation”; “Roles” takes its slot. Pages, routes and backend behavior remain.
-- The top-right “Help” and “Switch terminal” entries are hidden; the underlying functionality remains.
-- Settings temporarily hides “Remote devices”, “Keyboard shortcuts”, “Memory”, “Commands”, “Hooks”, “Archive management” and “Onboarding” entries; pages, routes and backend behavior remain.
-- These are **presentation-layer hides, not feature deletions**. The agent can still use the underlying capabilities when asked.
-- The main window has a 1px black border at roughly 45% opacity, aligned to the window edge.
-- The composer, persona picker, model selector and related popovers were adjusted for a tighter card layout.
+### 多端工作区
 
-### 5. Engineering governance and workspace
+- 桌面端（Electron）、浏览器端和 TUI 共用同一套 Agent 运行时与会话。
+- 子智能体、动态工作流、技能、插件与 MCP、多模型提供商和自定义端点。
+- 审批优先的文件编辑、命令执行与工具调用；监控与遥测保持移除。
 
-- `AGENTS.md` adds a visual-acceptance and desktop-interference policy: prefer headless / Playwright for web UI; reuse CDP for Electron shells; do not call `AppActivate` / `SetForegroundWindow` / `ShowWindow` / `SetWindowPos`; prefer background AX observation and screenshots for native apps; do not open desktop windows or switch virtual desktops for screenshots.
-- `.agents/skills` is kept in the repository as a workspace skill root with 13 development skills (agent-browser, ai-elements, architecture-governance, dep-refs, docx, xlsx, electron, feature-boundary-planner, react-best-practices, session-management and others).
-- `AGENTS.md` records the project identity: this project is Luna Code; “launch the current project” means launch the Luna Code build, not `E:\ZCode`.
+### 界面
 
-## Inherited from the ZCodium base
+- 桌面安装包、窗口、启动加载页和左上角标识统一使用月亮图标。
+- 左侧当前会话行为浅蓝底 + 蓝色标题；用户消息气泡为浅蓝底。
+- 发送键区分可发送/不可发送两种颜色，形状与布局保持原样。
 
-These come from the ZCodium audit fork and are not new in this repository:
+## 安装与启动
 
-- monitoring and telemetry removed; vendor services off by default;
-- approval-first file edits, commands and tool calls;
-- desktop / browser / terminal sharing the same agent runtime and sessions;
-- subagents, dynamic workflows, skills, plugins and MCP;
-- multiple model providers and custom endpoints;
-- local logs, user-initiated feedback and normal business requests retained.
-
-## Install and launch
-
-### Windows installer
+### Windows
 
 ```text
 packages/desktop/dist/Luna-Code-<version>-win-x64.exe
 ```
 
-The installer is unsigned. Windows SmartScreen may show “Unknown publisher”; choose **More info → Run anyway**. This is expected.
+安装包未签名，Windows SmartScreen 可能提示“未知发布者”；选择“更多信息 → 仍要运行”。
 
-### Run the built app
+### macOS / Linux
 
-```text
-packages/desktop/dist/win-unpacked/Luna Code.exe
+从 [Releases](https://github.com/porphyrionC/zcode-custom/releases) 下载对应架构的 DMG / AppImage。macOS 包未签名，首次打开需要手动放行；Linux AppImage 需要 `chmod +x`。
+
+### CLI
+
+```bash
+curl -fsSL https://github.com/porphyrionC/zcode-custom/releases/latest/download/install.sh | sh
 ```
 
-### Development
+安装后使用 `luna-code`（TUI）或 `luna-code --web`。
 
-Requirements:
+### 开发态启动
+
+要求：
 
 - Node.js **24.14.0**
 - pnpm **10.33.2**
@@ -109,55 +86,66 @@ pnpm bootstrap
 pnpm dev:desktop
 ```
 
-The development app is **Luna Code Dev** and uses its own userData; it will not activate the installed `ZCode`.
+开发态应用名为 **Luna Code Dev**，使用独立 userData，不会激活已安装的 `ZCode`。
 
-## Build from source
+## 从源码构建
 
 ```bash
-# Install dependencies
+# 安装依赖
 pnpm bootstrap
 
-# Build the desktop app
+# 构建共享包与桌面端
 pnpm --filter @zcode/desktop build:no-runtime-assets
 
-# Package the Windows x64 installer
+# 打包 Windows x64 安装包
 pnpm --filter @zcode/desktop run bundle -- --os win --arch x64
 ```
 
-If electron-builder binary downloads fail on Windows, set the mirror:
+Windows 本地打包若遇到 electron-builder 二进制下载失败，可设置镜像：
 
 ```bash
 ELECTRON_BUILDER_BINARIES_MIRROR=https://registry.npmmirror.com/-/binary/electron-builder-binaries/
 ```
 
-## Repository layout
+## 仓库结构
 
-| Path | Purpose |
+| 路径 | 用途 |
 | --- | --- |
-| `apps/zcode-cli/` | Agent CLI, runtime and built-in plugin sources |
-| `packages/desktop/` | Electron desktop app, packaging and installer |
-| `packages/ui/` | Shared UI components and pages |
-| `packages/services/` | Session, role, model and business services |
-| `packages/shared/` | Shared types and protocols |
-| `packages/web/` | Browser workspace |
-| `.agents/skills/` | Workspace-level development skills |
-| `docs/` | Design, protocol, test and issue records |
+| `apps/zcode-cli/` | Agent CLI、运行时与内置插件源码 |
+| `packages/desktop/` | Electron 桌面端、打包配置与安装器 |
+| `packages/ui/` | 共享 UI 组件与页面 |
+| `packages/services/` | 会话、角色、模型与业务服务 |
+| `packages/shared/` | 共享类型与协议 |
+| `packages/web/` | 浏览器工作区 |
+| `.agents/skills/` | 工作区级开发技能 |
+| `docs/` | 设计、协议、测试与发布记录 |
 
-## Roles
+## 与上游基座的差异
 
-| Role | Type | Purpose |
-| --- | --- | --- |
-| Luna Code | identity | Default general-purpose work partner |
-| 小码酱 | identity | Authorized security research, reverse engineering and full-stack development |
-| Luna Code Luna | system_preset | Luna + Ponytail + ai-read + clean-code + docs |
-| OpenHands Engineer | system_preset | Verification loop, troubleshooting, Git/PR, dependency and supply-chain discipline |
+- **品牌**：对外名称统一为 Luna Code；窗口标题、产品名、安装包名和用户文案使用新品牌。
+- **桌面身份**：`appId` 为 `dev.lunacode.app`，`productName` 为 `Luna Code`，Windows 可执行文件为 `Luna Code.exe`，Electron userData 为 `%APPDATA%\Luna Code`。
+- **更新源**：自动更新、手动下载和反馈入口指向 `porphyrionC/zcode-custom`。
+- **角色**：新增戴安娜、OpenHands 工程、雷伊；移除内置“小码酱”；角色开场白可配置。
+- **会话备忘录**：新增会话级备忘录工具，并修复 MemoCurate 的 provider 协议错误。
+- **界面**：角色卡片、开场白卡片、会话头像、选中态、气泡和发送键的品牌化调整。
+- **兼容性**：内部包名 `@zcode/*`、`ZCODE_*` 环境变量和 `.zcodium` 数据目录保持不变，避免破坏已有配置、会话和角色数据。CLI 发行包与安装命令使用 `luna-code`。
 
-System presets replace the default identity/behavior; fixed safety and Harness sections always take precedence. Plain `identity` roles only add identity, tone and style, without changing tool constraints.
+以上界面调整均为展示层与交互层修改，不删除底层能力。
 
-## License and upstream
+## 继承自上游基座
 
-- This repository keeps the original `LICENSE` and third-party notices.
-- Provenance and license inheritance: [SOURCE_PROVENANCE.md](SOURCE_PROVENANCE.md).
-- Base: ZCodium audit fork (<https://github.com/ZCodium-project/ZCodium>).
-- Upstream open source: <https://github.com/zai-org/ZCode>.
-- This is a custom build and does not represent the official positions of upstream or ZCodium.
+以下能力来自上游审计基座，不是本仓库新增：
+
+- 监控与遥测移除，官方服务默认关闭；
+- 审批优先的文件编辑、命令执行和工具调用；
+- 桌面 / 浏览器 / 终端共用 Agent 运行时与会话；
+- 子智能体、动态工作流、技能、插件与 MCP；
+- 多模型提供商与自定义端点；
+- 本地日志、用户主动反馈和正常业务请求。
+
+## 许可证与来源
+
+- 本仓库保留原项目的 `LICENSE` 与第三方声明。
+- 来源与许可证继承说明见 [SOURCE_PROVENANCE.md](SOURCE_PROVENANCE.md)。
+- 上游开源：<https://github.com/zai-org/ZCode>。
+- 本仓库是定制构建，不代表上游官方立场。

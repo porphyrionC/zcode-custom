@@ -1531,6 +1531,33 @@ describe("v4 原生 forkAssistant", () => {
     );
   });
 
+  it("PV4-08b：换角色 fork 会把 personaId 传给宿主的 conversation-only fork", async () => {
+    const record = makeRecord();
+    const resolveStableForkTarget = vi
+      .fn()
+      .mockResolvedValue({ ok: true, target: stableTarget, goalBoundary });
+    const forkStableConversation = vi.fn().mockResolvedValue({ forkedSessionId: "s-fork" });
+    const host = makeHost(record, {
+      resolveStableForkTarget,
+      forkStableConversation,
+    });
+
+    const result = await new V4CommandExecutor(host).execute(
+      envelope("forkAssistant", {
+        target: { rowId: 3, entityId: "entity-3" },
+        personaId: "leiyi",
+      }),
+    );
+    expect(forkStableConversation).toHaveBeenCalledWith("s1", {
+      target: stableTarget,
+      goalBoundary,
+      sourceCommandId: "cmd-1",
+      revisionAtDecision: 0,
+      personaId: "leiyi",
+    });
+    expect(result).toEqual({ type: "forkAssistant", sessionId: "s-fork" });
+  });
+
   it("目标是 streaming/interrupted/中间段时按稳定 resolver reasonCode 拒绝", async () => {
     const record = makeRecord();
     const info = vi.fn();

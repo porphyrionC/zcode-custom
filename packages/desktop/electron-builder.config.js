@@ -970,6 +970,6 @@ export default {
     // 打包产物里的 app-update.yml 必须与运行时默认 feed 一致；运行时仍会在
     // initAutoUpdater 中显式 setFeedURL，但这里不能再写 localhost 占位，否则任何
     // 读取 app-update.yml 的兜底路径都会把更新检查发到本机（#88）。
-    url: "https://github.com/ZCodium-project/ZCodium/releases/latest/download/",
+    url: "https://github.com/porphyrionC/zcode-custom/releases/latest/download/",
   },
 };

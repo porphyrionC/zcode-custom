@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { isHiddenPersonaId } from "@zcode/shared";
 import { usePersonas } from "@/hooks/usePersonas.js";
 import { filterMentionItemsWithOptions } from "@/mentions/mentionSearch.js";
 import type { MentionCategoryResult, MentionItem } from "@/mentions/mentionTypes.js";
@@ -20,7 +21,10 @@ export function usePersonasMentionProvider(
   const allItems = useMemo<MentionItem[]>(
     () =>
       personas
-        .filter((persona) => persona.name.trim() && persona.id !== "default")
+        .filter(
+          (persona) =>
+            persona.name.trim() && persona.id !== "default" && !isHiddenPersonaId(persona.id),
+        )
         .map((persona) => ({
           id: `persona:${persona.id}`,
           category: "personas",

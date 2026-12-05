@@ -145,5 +145,5 @@ pnpm --filter @zcode/desktop test:e2e:serial
 - NAV99：最初 SQL seed 还遗漏合法 `meta_json`，并且伪造 session 未建立 CLI 的完整运行时合同。它们不能作为删除回归 fixture；即使补齐 meta，`proto.sessionNotFound` 也不能当作生产缺陷。新增 NAV99 pending 用例仍须修正这些前置条件，禁止转正或宣称通过。
 - 改用真实 UI 配置本地受控 Provider、创建两个真实会话并归档。查阅、搜索、取消归档、删除取消及确认删除均通过；确认后核对 Host `cli_deleted=1` 与 CLI `time_deleted>0`，另一会话 `archived=0`；完整退出重启后两库事实不变，取消归档项重新出现在侧栏，已删除项未复活。仅调用本地假模型，不是付费供应商实网验证。
 - 自动化必须等待折叠/弹窗动画稳定后再发鼠标输入。被动 DOM 事件取证显示，早先“按钮无效”的部分点击没有抵达目标；稳定后真实 click 和键盘输入均可执行。不能用驱动返回成功、缺少完成日志或错误选择器超时推定产品缺陷。
-- 另确认冷启动且未配置可用模型时，历史删除会被 `startModelExecutionClient` 的模型就绪门禁拒绝，见 [#109](https://github.com/ZCodium-project/ZCodium/issues/109)。配置受控模型后的真实会话路径通过不代表这个无模型场景已修复；发布决策须单独处理该限制。
+- 另确认冷启动且未配置可用模型时，历史删除会被 `startModelExecutionClient` 的模型就绪门禁拒绝，见 [#109](https://github.com/porphyrionC/zcode-custom/issues/109)。配置受控模型后的真实会话路径通过不代表这个无模型场景已修复；发布决策须单独处理该限制。
 - Windows/Linux GUI、真实手机/SSH 与这两个 pending WDIO 仍未执行。完整工件校验、实际包证据及发布状态由本轮验收报告记录，不把 353 项定向检查等同于全量单测。

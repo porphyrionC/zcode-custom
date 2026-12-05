@@ -1191,6 +1191,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
       | "workflow_child"
       | "nested_workflow_child"
       | "selection_side_chat" = "interactive",
+    personaId?: string,
   ): Promise<void> {
     const store = await createSqliteSessionStore({ dbPath });
     try {
@@ -1200,6 +1201,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
         taskType,
         projectID: "project_cold_resume" as ProjectId,
         ...(workspaceIdentity ? { workspaceID: workspaceIdentity } : {}),
+        ...(personaId ? { personaId } : {}),
         slug: "cold-resume-session",
         directory: WORKSPACE_PATH,
         path: WORKSPACE_PATH,
@@ -2899,6 +2901,26 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
       });
     } finally {
       store.close();
+    }
+  });
+
+  it("冷恢复把持久化角色绑定带回 runtime config", async () => {
+    const dbPath = join(tempRoot, "persona-resume.db");
+    await seedPersistedSession(dbPath, undefined, "interactive", "openhands-engineer");
+    const { server, appOptions, close } = await bootRealRestartedServer(dbPath);
+
+    try {
+      await requestResult(server, {
+        id: "resume-persona",
+        method: zcodeProtocolMethods.sessionResume,
+        params: { sessionId: SESSION_ID, workspace },
+      });
+
+      // resume 请求本身不带 personaId；runtime 必须回读会话行，否则续聊会退化默认角色，
+      // 侧栏头像与当前会话身份也会随之不一致。
+      expect(appOptions.at(-1)?.runtimeConfig?.personaId).toBe("openhands-engineer");
+    } finally {
+      await close();
     }
   });
 

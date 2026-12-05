@@ -121,10 +121,10 @@ export function assertConversationShareRemoved(): void {
   throw new Error(`对话分享已在 Luna Code 下线。反馈请访问 ${ZCODIUM_ISSUES_URL}`);
 }
 
-export const ZCODIUM_ISSUES_URL = "https://github.com/ZCodium-project/ZCodium/issues";
+export const ZCODIUM_ISSUES_URL = "https://github.com/porphyrionC/zcode-custom/issues";
 
-/** Luna Code 项目站点：审计结论、发布说明与文档入口。 */
-export const ZCODIUM_SITE_URL = "https://zcodium-project.github.io/";
+/** Luna Code 项目站点：发布说明、源码与问题入口。 */
+export const ZCODIUM_SITE_URL = "https://github.com/porphyrionC/zcode-custom";
 
 /**
  * 已下线功能的中文名：只用于报错文案。

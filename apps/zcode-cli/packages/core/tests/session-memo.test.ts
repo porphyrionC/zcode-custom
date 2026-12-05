@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { SessionId, SessionMemo, SessionStorePort } from "@zcode/contracts";
+import type { RuntimeMessageEntry } from "../src/agent/message-history.js";
 import {
   buildSessionMemoCompactInstructions,
   buildSessionMemoCurationPrompt,
   parseSessionMemoCurationReport,
+  trimHistoryBeforeUnresolvedToolCall,
 } from "../src/runtime/helpers/session-memo-curator.js";
 import { buildPostCompactMemoIndexReminderEntry } from "../src/runtime/helpers/compact-post-reminders.js";
 
@@ -73,6 +75,48 @@ describe("session memo curation", () => {
     expect(instructions).toContain("Must keep in the summary");
     expect(instructions).toContain("不要改 migrations");
     expect(instructions).toContain("旧调试过程");
+  });
+
+  it("drops history from the first assistant tool call that has no tool result", () => {
+    const entries: RuntimeMessageEntry[] = [
+      { message: { role: "user", content: "hello" } },
+      {
+        message: {
+          role: "assistant",
+          content: "done",
+          toolCalls: [{ id: "call_1", name: "Bash", input: {} }],
+        },
+      },
+      { message: { role: "tool", content: "ok", toolCallId: "call_1", toolName: "Bash" } },
+      {
+        message: {
+          role: "assistant",
+          content: "",
+          toolCalls: [{ id: "call_2", name: "MemoCurate", input: {} }],
+        },
+      },
+    ];
+
+    // MemoCurate 正在执行，call_2 还没有 tool_result；该 assistant 及其后续内容都不能进入辅助请求。
+    const trimmed = trimHistoryBeforeUnresolvedToolCall(entries);
+    expect(trimmed).toHaveLength(3);
+    expect(trimmed.at(-1)).toBe(entries[2]);
+    expect(entries).toHaveLength(4);
+  });
+
+  it("keeps history whose tool calls all have results", () => {
+    const entries: RuntimeMessageEntry[] = [
+      { message: { role: "user", content: "hello" } },
+      {
+        message: {
+          role: "assistant",
+          toolCalls: [{ id: "call_1", name: "Bash", input: {} }],
+        },
+      },
+      { message: { role: "tool", content: "ok", toolCallId: "call_1", toolName: "Bash" } },
+    ];
+
+    expect(trimHistoryBeforeUnresolvedToolCall(entries)).toHaveLength(3);
   });
 });
 

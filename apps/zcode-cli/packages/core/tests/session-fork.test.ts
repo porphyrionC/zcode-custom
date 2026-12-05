@@ -674,6 +674,7 @@ describe("session fork history", () => {
       forkedSessionId: "sess_atomic_stable_child" as SessionId,
       goalBoundary: { kind: "none" },
       sourceCommandId: "cmd-atomic-stable",
+      personaId: "leiyi",
       target: {
         productTurnId: "product-atomic",
         transcriptTurnId: "turn-atomic",
@@ -690,6 +691,7 @@ describe("session fork history", () => {
       }),
     );
     expect(legacyCreateCount).toBe(0);
+    expect(committedBundle!.child).toMatchObject({ personaId: "leiyi" });
     expect(committedBundle!.messages).toHaveLength(4);
     expect(committedBundle!.messages.at(-1)!.info).toMatchObject({
       mode: "edit",

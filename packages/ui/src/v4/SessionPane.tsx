@@ -1,5 +1,6 @@
 import { resolveSelectionSideInheritedModel } from "@/lib/selectionSideInheritedModel.js";
 import { useStartPlanRecommendation } from "@/hooks/useStartPlanRecommendation.js";
+import { useConfirmDialog } from "@/hooks/useConfirmDialog.js";
 import type { SessionCreateSource } from "@zcode/shared";
 /* oxlint-disable eslint(max-lines) -- SessionPane 是单 pane 竖切的命令编排收口（订阅/发送/停止/fork/edit/retry/queue/slash 全集），与旧 ChatView 同粒度；HEAD 已超限（693 行计数），拆散命令组会打散 dispatchCommand/snapshotRef 的闭包纪律。 */
 import { useIsOfficeMode } from "@/hooks/useInterfaceMode.js";
@@ -17,6 +18,7 @@ import { Hand, StickyNote } from "lucide-react";
 import {
   BUILTIN_MODEL_PROVIDER_IDS,
   buildCustomSupplierKey,
+  isHiddenPersonaId,
   TID_CHAT_EMPTY,
   TID_V4_SESSION_PANE,
   testId,
@@ -128,6 +130,7 @@ import {
 import type { ConversationDropTargetController } from "@/v4/composer/conversationDropTarget.js";
 import { shouldIgnoreEscapeForStopGeneration } from "@/v4/composer/escapeStop.js";
 import { ConversationDraftEmptyState } from "@/v4/ConversationDraftEmptyState.js";
+import { PersonaOpeningPanel } from "@/v4/PersonaOpeningPanel.js";
 import { ConversationDraftSuggestedPromptsContainer } from "@/v4/ConversationDraftSuggestedPromptsContainer.js";
 import { ConversationHeader, type PaneWorkspaceBadge } from "@/v4/ConversationHeader.js";
 import { ConversationQueuePanel } from "@/v4/ConversationQueuePanel.js";
@@ -471,6 +474,22 @@ function shouldRestoreQueuedComposerFromAck(status: CommandAck["status"]): boole
 }
 
 /**
+ * 换角色续聊的 fork 锚点：窗口尾部最近一条 `canFork` 的完成态 assistant 行。
+ * 后端 stable resolver 仍会校验它是否是该轮最后一段；这里只做 UI 侧筛选。
+ */
+function resolveLatestForkTarget(
+  snapshot: ConversationSnapshot,
+): ConversationRowTarget | undefined {
+  const rows = snapshot.rows.window;
+  for (let index = rows.length - 1; index >= 0; index--) {
+    const row = rows[index];
+    if (!row?.entityId || row.actions?.canFork !== true) continue;
+    return { rowId: row.rowId, entityId: row.entityId };
+  }
+  return undefined;
+}
+
+/**
  * 单 pane 竖切：订阅 → 渲染 rows → composer 发送 / stop。
  *
  * React 性能（vercel-react-best-practices）：
@@ -548,6 +567,7 @@ export function SessionPane({
   const { conversationShareService, modelSelectionService, zcodeSessionService, zcodeTaskService } =
     useServices();
   const { intl, locale } = useZCodeIntl();
+  const confirmDialog = useConfirmDialog();
   const slashCommands = useSlashCommands(workspacePath, workspaceIdentity);
   const baseWorkspaceServices = useBaseWorkspaceServices();
   const composerClientNamespace = useComposerClientNamespace();
@@ -2331,19 +2351,22 @@ export function SessionPane({
   const [draftPersonaId, setDraftPersonaId] = useState<string | undefined>(undefined);
   const draftPersonaIdRef = useRef(draftPersonaId);
   draftPersonaIdRef.current = draftPersonaId;
+  // 草稿态开场白只跟当前选中的非默认角色走；默认角色与隐藏绑定不展示。
+  const draftPersona = usePersonasStore((state) =>
+    draftPersonaId && !isHiddenPersonaId(draftPersonaId)
+      ? state.personas.find((persona) => persona.id === draftPersonaId)
+      : undefined,
+  );
   // 角色切换即递增 persona 绑定版本：预热会话的 personaId 在 createPayload 里定格，
   // 不重建的话首发会绑到「切换前角色」的旧预热会话上（未提升的草稿可安全回收重建）。
   const [draftPersonaInvalidationVersion, setDraftPersonaInvalidationVersion] = useState(0);
-  const handleDraftPersonaSelect = useCallback(
-    (personaId: string | undefined) => {
-      setDraftPersonaId((previous) => {
-        if (previous === personaId) return previous;
-        setDraftPersonaInvalidationVersion((v) => v + 1);
-        return personaId;
-      });
-    },
-    [],
-  );
+  const handleDraftPersonaSelect = useCallback((personaId: string | undefined) => {
+    setDraftPersonaId((previous) => {
+      if (previous === personaId) return previous;
+      setDraftPersonaInvalidationVersion((v) => v + 1);
+      return personaId;
+    });
+  }, []);
   const { binding: prewarmBinding, waitForSession: waitForDraftSession } = useDraftSessionPrewarm({
     enabled: sessionId === null && draftAgentStartupAllowed && !recoveringDraft,
     workspaceKey,
@@ -3053,6 +3076,61 @@ export function SessionPane({
     [dispatchCommand, onSessionCreated, sessionId],
   );
 
+  /**
+   * 换角色续聊：不原地改当前会话的系统提示词，而是 fork 一个继承历史的新会话并绑定新角色。
+   * 旧会话及缓存保持不变；新会话首次请求需要重新读入复制过来的历史。
+   */
+  const handleSwitchPersona = useCallback(
+    async (personaId: string | undefined) => {
+      const current = snapshotRef.current;
+      if (!sessionId || current === null || selectionSideChat) return;
+      if (!current.availability.fork.allowed) {
+        toast(intl.formatMessage({ id: "chat.personaSwitch.unavailable" }));
+        return;
+      }
+      const target = resolveLatestForkTarget(current);
+      if (!target) {
+        toast(intl.formatMessage({ id: "chat.personaSwitch.noHistory" }));
+        return;
+      }
+      const personaName = personaId
+        ? (usePersonasStore.getState().personas.find((persona) => persona.id === personaId)?.name ??
+          personaId)
+        : intl.formatMessage({ id: "chat.personaPicker.default" });
+      const ok = await confirmDialog({
+        title: intl.formatMessage({ id: "chat.personaSwitch.confirmTitle" }),
+        description: intl.formatMessage(
+          { id: "chat.personaSwitch.confirmDescription" },
+          { name: personaName },
+        ),
+        confirmLabel: intl.formatMessage({ id: "chat.personaSwitch.confirm" }),
+        cancelLabel: intl.formatMessage({ id: "common.cancel" }),
+      });
+      if (!ok) return;
+      const ack = await dispatchCommand(
+        "forkAssistant",
+        { target, ...(personaId ? { personaId } : {}) },
+        sessionId,
+        current.revision,
+        current.logEpoch,
+      );
+      if (ack.status !== "accepted" && ack.status !== "duplicate") {
+        logger.warn(`[v4-pane] persona switch fork 被拒绝: ${ack.status} ${ack.reasonCode ?? ""}`);
+        toast(
+          intl.formatMessage(
+            { id: "chat.personaSwitch.failed" },
+            { error: ack.reasonCode ?? ack.status },
+          ),
+        );
+        return;
+      }
+      if (ack.result?.type === "forkAssistant") {
+        onSessionCreated?.(ack.result.sessionId);
+      }
+    },
+    [confirmDialog, dispatchCommand, intl, onSessionCreated, selectionSideChat, sessionId],
+  );
+
   const handleEdit = useCallback(
     async (
       target: ConversationRowTarget,
@@ -3694,6 +3772,8 @@ export function SessionPane({
   // 提交时先 stop barrier 再 rewind/rerun；UI 不应再用 completed gate 把入口整轮隐藏。
   const editActionsEnabled = !readOnly && !selectionSideChat && Boolean(sessionId);
   const isDraft = sessionId === null;
+  const showDraftPersonaOpening =
+    isDraft && !isFloatingPresentation && !readOnly && Boolean(draftPersona?.opening?.trim());
   // 滚动恢复必须使用与 sessionId 匹配的 lease projection。切换 session 的 render 与
   // passive effect 不在同一时刻，旧 lease 的 rows 若提前交给 timeline，会让新记忆按旧
   // 内容高度 clamp，后续目标 rows 到达时也无法区分这次临时落点。
@@ -4569,6 +4649,7 @@ export function SessionPane({
       {/* 办公模式显示主动任务推荐；编程模式保留原有小型场景入口。 */}
       {isDraft &&
       !isFloatingPresentation &&
+      !showDraftPersonaOpening &&
       (!isOfficeMode || sharedSettings?.proactiveSuggestionsEnabled === true) ? (
         <ConversationDraftSuggestedPromptsContainer
           className={isOfficeMode ? "mt-4" : "mt-6"}
@@ -4677,6 +4758,10 @@ export function SessionPane({
           workspaceBadge={workspaceBadge}
           // live 会话：本地 draft 选择的角色；重启后：冷恢复回显 meta.personaId。
           personaId={snapshot?.meta.personaId ?? (sessionId === null ? draftPersonaId : undefined)}
+          onSwitchPersona={
+            sessionId !== null && !selectionSideChat && !readOnly ? handleSwitchPersona : undefined
+          }
+          switchPersonaDisabled={snapshot?.availability.fork.allowed === false}
         />
         {/* 主会话的成员入口（3a）：成员列表 + 点行进成员会话侧窗。子会话（成员/子代理）自身不显示。 */}
         {sessionId !== null && !selectionSideChat ? (
@@ -4891,12 +4976,18 @@ export function SessionPane({
                 }
                 emptyState={
                   isDraft ? (
-                    <div data-testid={TID_CHAT_EMPTY} className="w-full">
-                      <ConversationDraftEmptyState />
+                    <div data-testid={TID_CHAT_EMPTY} className="flex w-full self-stretch">
+                      {showDraftPersonaOpening && draftPersona ? (
+                        <PersonaOpeningPanel persona={draftPersona} />
+                      ) : (
+                        <ConversationDraftEmptyState />
+                      )}
                     </div>
                   ) : null
                 }
-                centerEmptyStateWithDock={isDraft && !isFloatingPresentation}
+                centerEmptyStateWithDock={
+                  isDraft && !isFloatingPresentation && !showDraftPersonaOpening
+                }
                 floatingComposerDock={isFloatingPresentation}
                 onComposerDockHeightChange={
                   isFloatingPresentation && focused

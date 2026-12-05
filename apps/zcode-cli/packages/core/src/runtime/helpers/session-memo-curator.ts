@@ -10,6 +10,7 @@ import {
   type SessionMemoUpsertInput,
   type TraceContext,
 } from "@zcode/contracts";
+import type { RuntimeMessageEntry } from "../../agent/message-history.js";
 import type { AgentRuntimeInternal } from "../internal.js";
 import { createRuntimeModel } from "../methods/runtime-model.js";
 import { createRefreshRuntimeHeadersBeforeModelAttempt } from "../methods/model-runtime-headers.js";
@@ -45,7 +46,9 @@ export async function runSessionMemoCuration(
     statuses: ["open", "resolved"],
     limit: CURATION_INDEX_LIMIT,
   });
-  const providerEntries = [...runtime.messageHistory.borrowReadOnlyRuntimeEntries()];
+  const providerEntries = trimHistoryBeforeUnresolvedToolCall(
+    runtime.messageHistory.borrowReadOnlyRuntimeEntries(),
+  );
   const model = createRuntimeModel(runtime, {
     selection: runtime.getSessionModelSelection(),
   });
@@ -100,6 +103,35 @@ export async function runSessionMemoCuration(
   };
 
   return applied;
+}
+
+/**
+ * MemoCurate 常由会话历史里的 tool_use 触发，此时该调用自己的 tool_result 还没写入。
+ * 辅助请求若原样复述这段历史，provider 会以 "tool result is missing" 整体拒绝，
+ * 所以在这里截断到第一个未配对的 assistant tool_use 之前。
+ */
+export function trimHistoryBeforeUnresolvedToolCall(
+  entries: readonly RuntimeMessageEntry[],
+): RuntimeMessageEntry[] {
+  const resolvedToolCallIds = new Set<string>();
+  for (const entry of entries) {
+    if (entry.kind === "attachment") continue;
+    const { message } = entry;
+    if (message.role === "tool" && message.toolCallId) {
+      resolvedToolCallIds.add(message.toolCallId);
+    }
+  }
+
+  for (let index = 0; index < entries.length; index++) {
+    const entry = entries[index];
+    if (!entry || entry.kind === "attachment") continue;
+    const { message } = entry;
+    if (message.role !== "assistant" || !message.toolCalls?.length) continue;
+    if (message.toolCalls.every((call) => resolvedToolCallIds.has(call.id))) continue;
+    return entries.slice(0, index);
+  }
+
+  return [...entries];
 }
 
 export function buildSessionMemoCurationPrompt(input: {

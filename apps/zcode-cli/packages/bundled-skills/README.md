@@ -12,6 +12,18 @@ or the composer's `$` skill picker. The runtime discovers its `skills/` director
 | Skill               | Feature                                           | Contract                             |
 | ------------------- | ------------------------------------------------- | ------------------------------------ |
 | `dynamic-workflows` | dynamic workflows (`/workflow`, `CreateWorkflow`) | `docs/dynamic-workflow/authoring.md` |
+| `lei-plan`          | 雷伊 role: plan loop                              | `packages/services/src/personas/leiyiPrompt.ts` |
+| `lei-verify`        | 雷伊 role: verification loop                      | `packages/services/src/personas/leiyiPrompt.ts` |
+| `lei-unstick`       | 雷伊 role: repeated-failure recovery              | `packages/services/src/personas/leiyiPrompt.ts` |
+| `lei-tdd`           | 雷伊 role: test-first bug fix                     | `packages/services/src/personas/leiyiPrompt.ts` |
+| `lei-blueprint`     | 雷伊 role: types and stubs first                  | `packages/services/src/personas/leiyiPrompt.ts` |
+| `lei-blast-radius`  | 雷伊 role: change-impact proof                    | `packages/services/src/personas/leiyiPrompt.ts` |
+| `lei-sharpen`       | 雷伊 role: sharpen a vague request                | `packages/services/src/personas/leiyiPrompt.ts` |
+| `lei-principles`    | 雷伊 role: engineering principles                 | `packages/services/src/personas/leiyiPrompt.ts` |
+
+The `lei-*` skills are role-exclusive: `createPersonaScopedSkillPort` exposes them only when
+the session persona is `leiyi` (`packages/shared/src/persona-types.ts`). Other roles neither
+see them in the catalog nor can load them by name.
 
 ## How it reaches users
 

@@ -2,6 +2,7 @@ import { resolve } from "node:path";
 import { createConfig, resolvePath } from "@zcode/adapters/config";
 import { createNodeSkillAdapter } from "@zcode/adapters/skills";
 import type { Logger, SkillContent, SkillDiagnostic, SkillLoadOutcome } from "@zcode/contracts";
+import { isLeiyiSkillName } from "@zcode/shared";
 import { resolveBundledSkillRoots } from "./app/bundled-skills.js";
 import { getCliStorageRoot } from "./app/paths.js";
 import { filterVisualizeSkillRoots } from "./app/visualize-skill-gate.js";
@@ -40,9 +41,16 @@ export async function listZCodeSkills(
     };
   }
 
-  return await discovery.skillPort.discoverSkills({
+  const outcome = await discovery.skillPort.discoverSkills({
     workingDirectory: discovery.workingDirectory,
   });
+  // 雷伊技能只在该角色下由 runtime 注入；全局技能列表/引用面板不展示这份角色专属包。
+  const skills = outcome.skills.filter((skill) => !isLeiyiSkillName(skill.name));
+  return {
+    ...outcome,
+    skills,
+    totalDiscovered: skills.length,
+  };
 }
 
 export async function inspectZCodeSkill(

@@ -515,7 +515,7 @@ bash -c "python -c \"from openpyxl import load_workbook; wb=load_workbook('file.
 | openpyxl    | `python -c "import openpyxl; print(openpyxl.__version__)"` | `python -m pip install openpyxl`                   |
 
 This fork deliberately does **not** ship an auto-installer. Upstream delegated the bootstrap to a
-reference inside a different skill in its own host product; that skill is not part of ZCodium, so
+reference inside a different skill in its own host product; that skill is not part of Luna Code, so
 the pointer dangles. A skill that also writes to the user's shell config or installs global
 packages is the wrong default on a managed host anyway. Report what is missing and let the user
 run the install command.

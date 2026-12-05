@@ -6860,6 +6860,24 @@ describe("fork / modelChange marker", () => {
     expect(meta.titleSource).toBe("generated");
   });
 
+  it("A/B：SessionTitleUpdated 保留 SessionCreated 写入的 personaId", () => {
+    const log = new EventLog();
+    log.push(SessionEventType.SessionCreated, {
+      mode: "default",
+      contextWindow: 200_000,
+      personaId: "openhands-engineer",
+    });
+    log.push(SessionEventType.SessionTitleUpdated, {
+      previousTitle: "",
+      source: "generated",
+      title: "带角色的会话",
+    });
+
+    const meta = runAll(log.events).projection.getSnapshot().meta;
+    expect(meta.title).toBe("带角色的会话");
+    expect(meta.personaId).toBe("openhands-engineer");
+  });
+
   // ── M4：switchModelConfig（ModelSelected → config 更新 + 中途切换 modelChange marker）──
   it("A/B：ModelSelected 首次 → config 更新，无 marker（首次选型不算切换）", () => {
     const log = new EventLog();

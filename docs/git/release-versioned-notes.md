@@ -1,6 +1,6 @@
 # GitHub Release 版本说明文件
 
-关联：[#79](https://github.com/ZCodium-project/ZCodium/issues/79)。本合同仅约束 `.github/workflows/release.yml` 的说明生成，不改版本命名、tag、构建或公开发布条件。
+关联：[#79](https://github.com/porphyrionC/zcode-custom/issues/79)。本合同仅约束 `.github/workflows/release.yml` 的说明生成，不改版本命名、tag、构建或公开发布条件。
 
 ## 产品规则与所有者
 

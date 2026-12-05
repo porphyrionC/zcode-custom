@@ -600,6 +600,7 @@ function ConversationTimelineImpl({
   const [turnNavigatorHydrationRetryRevision, setTurnNavigatorHydrationRetryRevision] = useState(0);
   const timelineRootRef = useRef<HTMLDivElement>(null);
   const composerDockRef = useRef<HTMLDivElement>(null);
+  const previousComposerDockTopRef = useRef<number | null>(null);
   const floatingComposerDockRef = useRef(floatingComposerDock);
   floatingComposerDockRef.current = floatingComposerDock;
   const shareSelectionPanelLayoutRef = useRef<{
@@ -657,6 +658,22 @@ function ConversationTimelineImpl({
   }, [backgroundScrollLocked, selectionPanelLayoutContainerRef, syncShareSelectionPanelLayout]);
 
   const hasBottomDock = Boolean(bottomDock);
+  useLayoutEffect(() => {
+    // 草稿态在「默认的空态居中」与「角色开场白 + 输入框贴底」之间切换时，
+    // 布局位置由 flex 决定，浏览器不会自动补间；这里用 FLIP 位移补一段轻量过渡。
+    const dock = composerDockRef.current;
+    if (!dock || !hasBottomDock) return;
+    const top = dock.getBoundingClientRect().top;
+    const previousTop = previousComposerDockTopRef.current;
+    previousComposerDockTopRef.current = top;
+    if (previousTop === null || Math.abs(top - previousTop) < 2) return;
+    if (typeof dock.animate !== "function") return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    dock.animate(
+      [{ transform: `translateY(${previousTop - top}px)` }, { transform: "translateY(0)" }],
+      { duration: 340, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+    );
+  }, [centerEmptyStateWithDock, hasBottomDock]);
   useLayoutEffect(() => {
     // 完整视图浮窗收起态只露出底部输入区：由 dock 自身测量并上报高度（权限/问答卡片
     // 替换输入框时高度随之变化），宿主不去猜 SessionPane 内部结构。
@@ -2016,7 +2033,7 @@ function ConversationTimelineImpl({
               className={cn(
                 centeredEmptyLayout
                   ? "flex w-full max-w-2xl shrink-0 items-center justify-center"
-                  : "min-h-0 flex-1",
+                  : "flex min-h-0 flex-1",
                 !centeredEmptyLayout && summaryPanelInlineOffsetClassName,
               )}
             >

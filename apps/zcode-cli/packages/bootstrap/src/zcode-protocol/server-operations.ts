@@ -1547,6 +1547,9 @@ export async function activateSessionForResume(
     context,
     {
       ...params,
+      // 冷恢复/续聊入口通常只带 sessionId；角色绑定必须从持久化会话回读，
+      // 否则 resume 后的 runtime 会退化成默认角色，和会话列表头像、历史身份不一致。
+      personaId: params.personaId ?? session.personaId,
       mode,
       // 模型只由 App 的单向迁移/当前 entry 恢复，不能先用消息或调用方 hint 构造一次选择。
       model: undefined,
@@ -2395,6 +2398,7 @@ export async function registerForkedSession(
       // 未绑定父会话也允许复制历史；不能因分叉而选择默认模型或解析空字符串。
       model: optionalModelSelectionFromString(parentModel),
       ...(fork.parentSessionId ? { parentSessionId: fork.parentSessionId } : {}),
+      ...(forkedSession.personaId ? { personaId: forkedSession.personaId } : {}),
       taskType: forkedSession.taskType,
       workspace: record.workspace,
     },

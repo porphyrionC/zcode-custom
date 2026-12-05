@@ -30,7 +30,7 @@ it.skipIf(!process.env.ZCODIUM_TEST_PUBLIC_RELEASE)(
         return await fetch(input, init);
       },
     };
-    const base = `https://github.com/ZCodium-project/ZCodium/releases/download/v${ZCODE_VERSION}`;
+    const base = `https://github.com/porphyrionC/zcode-custom/releases/download/v${ZCODE_VERSION}`;
     const target = { kind: "ssh" as const, host: "example.test", username: "fixture" };
     const probe = {
       platform: process.platform === "linux" ? "linux" : "darwin",

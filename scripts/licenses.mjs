@@ -83,7 +83,7 @@ function classify(raw) {
   // AND 表达式的义务取最严成员：含弱 copyleft（MPL/EPL/CDDL）成分即按该档分类，
   // 使 weakAllowReason 的逐包复核登记机制有机会介入——否则整串落 "review" 永远进 bad。
   // 强 copyleft（GPL/AGPL/LGPL）恒严于弱档：含 GPL 成分的混合串必须落到下方整串判定
-  // 判 red，不能被本分支提前劫持成 yellow-weak（review 意见：ZCodium-project#33）。
+  // 判 red，不能被本分支提前劫持成 yellow-weak（review 意见：上游审计分支 #33）。
   if (
     and.length > 1 &&
     and.some((x) => /^(MPL|EPL|CDDL)/i.test(x)) &&
