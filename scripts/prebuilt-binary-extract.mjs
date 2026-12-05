@@ -39,13 +39,17 @@ export function extractPrebuiltArchive({ archivePath, archiveExt, extractDir, cw
   mkdirSync(extractDir, { recursive: true });
   if (archiveExt === "zip") {
     if (process.platform === "win32") {
+      // Bugfix: PowerShell 7 的 Microsoft.PowerShell.Archive 在 Windows Server 2025 上
+      // 调用了一个不存在的 ExtractToDirectory 三参重载（MethodCountCouldNotFindBest），
+      // Expand-Archive 直接失败。直接调 .NET 的两参重载，绕开模块封装。
+      const quote = (value) => `'${value.replaceAll("'", "''")}'`;
       runCommand("powershell.exe", [
         "-NoProfile",
         "-NonInteractive",
         "-ExecutionPolicy",
         "Bypass",
         "-Command",
-        `Expand-Archive -LiteralPath '${archivePath.replaceAll("'", "''")}' -DestinationPath '${extractDir.replaceAll("'", "''")}' -Force`,
+        `Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::ExtractToDirectory(${quote(archivePath)}, ${quote(extractDir)})`,
       ]);
       return;
     }
