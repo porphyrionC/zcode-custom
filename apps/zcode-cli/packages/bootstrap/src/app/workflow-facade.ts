@@ -229,7 +229,8 @@ export function createWorkflowFacade(deps: CreateWorkflowFacadeDeps): WorkflowFa
       : `/workflow ${definition.kind} ${task}`;
 
   const switchWorkflowToYolo = (): void => {
-    if (deps.runtime.getMode() !== "yolo" && deps.runtime.getMode() !== "guarded") {
+    const mode = deps.runtime.getMode();
+    if (mode !== "yolo" && mode !== "guarded" && mode !== "managed") {
       deps.runtime.updateConfig({ mode: "yolo" });
     }
   };

@@ -388,8 +388,11 @@ async function executeToolCallImpl(
 
     // Shell 已由 session owner 固定；匹配和执行复用同一选择，不为不存在的热切换再建快照。
     const bashShellSelection = deps.getBashShellSelection?.() ?? deps.bashShellSelection;
-    const guardedWorkingDirectory = mode === "guarded" ? deps.getWorkingDirectory() : undefined;
-    if (mode === "guarded") executionInput = snapshotPermissionInput(executionInput);
+    const guardedWorkingDirectory =
+      mode === "guarded" || mode === "managed" ? deps.getWorkingDirectory() : undefined;
+    if (mode === "guarded" || mode === "managed") {
+      executionInput = snapshotPermissionInput(executionInput);
+    }
     const permissionResult = await resolveToolPermission(
       deps,
       canonicalToolCall,

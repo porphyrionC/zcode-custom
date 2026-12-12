@@ -9,6 +9,7 @@ export const zcodeTaskModeSchema = z.enum([
   "guarded",
   "plan",
   "edit",
+  "managed",
   "acceptEdits",
   "auto",
   "dontAsk",

@@ -2,6 +2,8 @@ export type V4VisibleSlashCommand =
   | {
       kind: "compact";
       displayText: string;
+      /** Host 生成的增强压缩；普通 /compact 缺省 false。 */
+      enhanced?: boolean;
     }
   | {
       kind: "planShortcut";

@@ -38,6 +38,7 @@ import {
   NotepadText,
   ShieldAlertIcon,
   ShieldCheckIcon,
+  ShieldIcon,
   type LucideIcon,
 } from "lucide-react";
 import { ZCODE_MODE_OPTION_DESCRIPTION_IDS, ZCODE_MODE_OPTION_LABEL_IDS } from "./display-help.js";
@@ -238,11 +239,13 @@ export function resolveModeOptionIcon(value: unknown): LucideIcon {
 
   // Bugfix: build 会被本地化成“默认模式”，和 default 一样应使用常规确认图标。
   if (typeof value === "string" && /^(default|build)$/i.test(value)) return HandIcon;
+  // 托管模式：工作区内的常规操作自动执行，边界与不可逆操作再确认，用普通盾牌与 Guarded 的盾牌勾区分。
+  if (typeof value === "string" && value.toLocaleLowerCase() === "managed") return ShieldIcon;
   if (typeof value === "string" && value.toLocaleLowerCase() === "plan") return NotepadText;
 
   if (
     typeof value === "string" &&
-    /^(auto|acceptEdits|agent|autoEdit|dontAsk|edit|guarded)$/i.test(value)
+    /^(acceptEdits|agent|autoEdit|dontAsk|edit|guarded)$/i.test(value)
   ) {
     return ShieldCheckIcon;
   }

@@ -29,7 +29,7 @@ export type TuiSendInputOptions = Parameters<TuiSendInput>[1];
 export type CommandCenterMode = NonNullable<TuiSubmitPromptResult["mode"]>;
 export type SwitchableCommandCenterMode = Extract<
   CommandCenterMode,
-  "plan" | "build" | "edit" | "yolo" | "guarded"
+  "plan" | "build" | "edit" | "managed" | "yolo" | "guarded"
 >;
 
 export type CommandCenterModelOption = ZCodeModelOption;

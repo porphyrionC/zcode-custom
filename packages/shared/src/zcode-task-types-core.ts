@@ -152,6 +152,7 @@ export type ZCodeTaskMode =
   | "guarded"
   | "plan"
   | "edit"
+  | "managed"
   | "acceptEdits"
   | "auto"
   | "dontAsk"

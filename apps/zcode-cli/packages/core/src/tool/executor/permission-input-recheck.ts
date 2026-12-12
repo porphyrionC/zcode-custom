@@ -40,6 +40,8 @@ export function recheckPermissionHookModifiedInput(input: {
     toolName: input.toolCall.name,
     // 与首次判定同源：hook 改过 input 之后，草稿免确认仍要按同一个工作目录复核。
     workingDirectory,
+    // 托管模式的写围栏与首次判定共用同一个工作区根。
+    workspaceRoot,
   };
   const rulePolicy = input.entry.resolvePermissionRulePolicy?.(
     input.modifiedInput,

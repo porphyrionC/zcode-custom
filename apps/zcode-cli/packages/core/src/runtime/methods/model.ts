@@ -12,6 +12,7 @@ import {
   normalizeStreamError,
   normalizeModelToolCallsForRuntime,
   projectMessagesWithMediaAttachmentPaths,
+  projectMessagesWithVisionBridge,
   projectMessagesForInputFormat,
   projectMessagesForMediaBudget,
   readRawFinishReason,
@@ -49,8 +50,28 @@ export async function runModelTextRequest(
     options.messages,
     this.artifactStore,
   );
+  // 图片视觉桥接必须在 provider capability 投影之前：auto 只在模型不支持图片时介入，
+  // 投影后的 text block 不会再被 media-capability 替换成“Media omitted”。
+  const visionBridgeProjection = await projectMessagesWithVisionBridge(mediaPathMessages, {
+    mode: options.visionBridge,
+    inputFormat: model.properties.inputFormat,
+    logger: this.logger,
+  });
+  if (
+    visionBridgeProjection.bridgedImageCount > 0 ||
+    visionBridgeProjection.failedImageCount > 0
+  ) {
+    // 只记录计数与模型，不记录 OCR 正文；用户侧无感，开发者可从日志确认桥接是否生效。
+    this.logger?.info?.("Vision bridge media projection", {
+      bridgedImageCount: visionBridgeProjection.bridgedImageCount,
+      failedImageCount: visionBridgeProjection.failedImageCount,
+      mode: options.visionBridge ?? "off",
+      model: `${model.providerId}/${model.modelId}`,
+      status: "completed",
+    });
+  }
   const capabilityProjection = projectMessagesForInputFormat(
-    mediaPathMessages,
+    visionBridgeProjection.messages,
     model.properties.inputFormat,
   );
   logMediaCapabilityProjection(this.logger, options.traceContext, capabilityProjection, {

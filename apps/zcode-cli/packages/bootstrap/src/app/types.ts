@@ -243,6 +243,8 @@ export interface SubmitPromptOptionsBase {
   browserAmbientContext?: ExecuteTurnOptions["browserAmbientContext"];
   /** 标准 Selection 的单次执行约束；不进入 Session Selection 或持久化。 */
   modelExecution?: ModelExecutionContext;
+  /** 图片视觉桥接模式；只作用于本次 turn 的请求投影。 */
+  visionBridge?: ExecuteTurnOptions["visionBridge"];
 }
 
 export type SubmitPromptOptions = SubmitPromptOptionsBase &

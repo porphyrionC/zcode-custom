@@ -30,12 +30,14 @@ describe("zcodeConfigOptions", () => {
     expect(modeOption?.currentValue).toBe("edit");
     expect(modeOption?.options?.map((option) => option.value)).toEqual([
       "build",
+      "managed",
       "guarded",
       "plan",
       "yolo",
     ]);
     expect(getZCodeAgentAvailableModes().map((mode) => mode.id)).toEqual([
       "build",
+      "managed",
       "guarded",
       "plan",
       "yolo",

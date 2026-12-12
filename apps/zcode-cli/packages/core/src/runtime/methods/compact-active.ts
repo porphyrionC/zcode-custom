@@ -11,6 +11,8 @@ import {
   MAX_OUTPUT_TOKENS_FOR_SUMMARY,
   SessionEventType,
   createChildTraceContext,
+  createCoreError,
+  CoreErrorType,
   isCoreError,
   createMessageId,
   createPartId,
@@ -70,6 +72,7 @@ import { createRefreshRuntimeHeadersBeforeModelAttempt } from "./model-runtime-h
 import { recordModelUsageFact } from "./usage-observability.js";
 import { resetProjectMemoryRecall } from "../helpers/project-memory-recall.js";
 import { buildSessionMemoCompactInstructions } from "../helpers/session-memo-curator.js";
+import { isSessionMemoEnabled } from "../helpers/session-memo.js";
 import { createRuntimeModel } from "./runtime-model.js";
 import {
   filterOutputTokenContinuationEntries,
@@ -102,6 +105,8 @@ export async function compactActiveConversation(
     agentListingTools?: readonly { name: string }[];
     activeEntries?: readonly RuntimeMessageEntry[];
     getContinuationTools?: () => readonly ModelToolContract[];
+    /** 增强压缩：在摘要前强制整理会话备忘录，并注入更强的压缩后 memo 提醒。 */
+    enhancedMemo?: boolean;
   } = {},
 ): Promise<{
   displayText: string;
@@ -171,6 +176,8 @@ async function compactActiveConversationImpl(
     agentListingTools?: readonly { name: string }[];
     activeEntries?: readonly RuntimeMessageEntry[];
     getContinuationTools?: () => readonly ModelToolContract[];
+    /** 增强压缩：在摘要前强制整理会话备忘录，并注入更强的压缩后 memo 提醒。 */
+    enhancedMemo?: boolean;
   } = {},
 ): Promise<{
   displayText: string;
@@ -259,6 +266,60 @@ async function compactActiveConversationImpl(
     turnTraceContext,
     events,
   );
+  if (options.enhancedMemo) {
+    if (!isSessionMemoEnabled(this) || !this.sessionMemoPort) {
+      throw createCoreError(
+        CoreErrorType.ConfigurationError,
+        "Enhanced compaction requires session memos, but they are not available for this session.",
+        {
+          context: {
+            code: "enhanced_compact_memo_unavailable",
+            sessionId: this.sessionId,
+          },
+          recoverable: true,
+        },
+      );
+    }
+    try {
+      const receipt = await this.sessionMemoPort.curate({
+        focus: "enhanced_compact",
+        model: compactModel,
+        maxInputTokens: Math.max(
+          8_000,
+          Math.min(100_000, compactModel.properties.contextWindow - 16_000),
+        ),
+        reason:
+          "User requested enhanced compaction: record everything that must survive the summary, especially the current task state, next step, constraints, and evidence.",
+        ...(options.abortSignal ? { abortSignal: options.abortSignal } : {}),
+        traceContext: turnTraceContext,
+      });
+      this.logger?.info?.("Enhanced compact memo curation completed", {
+        ...traceContextToLogContext(turnTraceContext),
+        created: receipt.created.length,
+        status: "completed",
+        skipped: receipt.skipped.length,
+        updated: receipt.updated.length,
+      });
+    } catch (error) {
+      this.logger?.warn?.("Enhanced compact memo curation failed", {
+        ...traceContextToLogContext(turnTraceContext),
+        error: error instanceof Error ? error.message : String(error),
+        status: "failed",
+      });
+      throw createCoreError(
+        CoreErrorType.ModelError,
+        "Memo curation failed; enhanced compaction was not performed. Retry, or use normal /compact.",
+        {
+          cause: error instanceof Error ? error : new Error(String(error)),
+          context: {
+            code: "enhanced_compact_memo_curation_failed",
+            sessionId: this.sessionId,
+          },
+          recoverable: true,
+        },
+      );
+    }
+  }
   await this.initializeMcp(turnTraceContext);
   throwIfTurnAborted(options.abortSignal);
   const runtimeCompactTools = this.getTools(compactModel);
@@ -559,9 +620,12 @@ async function compactActiveConversationImpl(
       const memoIndexEntry = await buildPostCompactMemoIndexReminderEntry(
         this.sessionStore,
         this.sessionId,
-        this.config.sessionMemo?.maxIndexEntries
-          ? { maxEntries: this.config.sessionMemo.maxIndexEntries }
-          : {},
+        {
+          ...(options.enhancedMemo ? { enhanced: true } : {}),
+          ...(this.config.sessionMemo?.maxIndexEntries
+            ? { maxEntries: this.config.sessionMemo.maxIndexEntries }
+            : {}),
+        },
       );
       const postCompactReminderEntries = [
         ...(memoIndexEntry ? [memoIndexEntry] : []),

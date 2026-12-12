@@ -30,6 +30,7 @@ import type {
 } from "../deps.js";
 import {
   parseCompactCommand,
+  parseEnhancedCompactCommand,
   parseRewindCommand,
   createTurnAbortScope,
   throwIfTurnAborted,
@@ -157,6 +158,7 @@ export async function executeTurnCommand(
     : undefined;
   const admittedOutputStyle = this.config.outputStyle;
   const compactInstructions = parseCompactCommand(input);
+  const enhancedCompactInstructions = parseEnhancedCompactCommand(input);
   const rewindCommand = parseRewindCommand(input);
   const turnId = startReservation?.turnId ?? createTurnId();
   const queryId = options?.queryId ?? (options?.inputId as QueryId | undefined) ?? createQueryId();
@@ -175,7 +177,14 @@ export async function executeTurnCommand(
   const turnStartedAtMs = Date.now();
   const targetRunInputID = options?.inputId ?? String(turnId);
   const events: SessionEvent[] = [];
-  let turnMachine = TurnMachineImpl.create(this.sessionId, this.turnNumber, input, traceId, turnId);
+  let turnMachine = TurnMachineImpl.create(
+    this.sessionId,
+    this.turnNumber,
+    input,
+    traceId,
+    turnId,
+    options?.visionBridge,
+  );
   this.currentTurnFileChanges = new Map();
   if (!startReservation) this.reserveTurnStart(turnId, turnTraceContext, "regular");
 
@@ -411,6 +420,27 @@ export async function executeTurnCommand(
         );
       }
 
+      if (enhancedCompactInstructions !== null) {
+        const compactModel = await applySubmissionExecutionState(
+          this,
+          options?.intent,
+          turnTraceContext,
+          options?.modelExecution,
+          admittedModel,
+        );
+        // 增强压缩：先强制整理会话备忘录，再走与 /compact 相同的压缩路径。
+        // 普通 /compact 仍走下面的分支，不会触发 curation。
+        return this.executeManualCompact(
+          input,
+          enhancedCompactInstructions,
+          turnId,
+          turnTraceContext,
+          turnAbortSignal,
+          options?.inputId,
+          compactModel,
+          { enhancedMemo: true },
+        );
+      }
       if (compactInstructions !== null) {
         const compactModel = await applySubmissionExecutionState(
           this,
@@ -813,6 +843,7 @@ export async function executeTurnCommand(
           events,
           input,
           ...(options?.inputId ? { inputId: options.inputId } : {}),
+          ...(options?.visionBridge ? { visionBridge: options.visionBridge } : {}),
           modelResponse: "",
           model: loopModel,
           ...(options?.modelExecution?.selectionScope === "execution"

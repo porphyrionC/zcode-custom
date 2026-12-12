@@ -21,8 +21,11 @@ describe("guarded wire and mode catalog", () => {
     expect(submissionModeSchema.parse("guarded")).toBe("guarded");
     expect(zcodeSessionModeSchema.parse("guarded")).toBe("guarded");
     expect(normalizeAvailableZCodeMode("guarded")).toBe("guarded");
+    expect(submissionModeSchema.parse("managed")).toBe("managed");
+    expect(zcodeSessionModeSchema.parse("managed")).toBe("managed");
+    expect(normalizeAvailableZCodeMode("managed")).toBe("managed");
     const ids = getZCodeAgentAvailableModes().map((mode) => mode.id);
-    expect(ids).toEqual(["build", "guarded", "plan", "yolo"]);
+    expect(ids).toEqual(["build", "managed", "guarded", "plan", "yolo"]);
     expect(getZCodeAgentModeSelectOptions().map((option) => option.value)).toEqual(ids);
     expect(submissionModeSchema.safeParse("unknown").success).toBe(false);
   });

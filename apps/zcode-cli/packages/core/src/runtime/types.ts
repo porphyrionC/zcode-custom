@@ -1,4 +1,7 @@
 import type { MemberPort,ToolSearchExecutionContext, ToolSearchMode } from "@zcode/contracts";
+
+/** 图片视觉桥接模式；与 v4 protocol 的 visionBridgeModeSchema 保持同一字面量。 */
+export type VisionBridgeMode = "auto" | "on" | "off";
 import type { ExecutionState, RequestVerificationReason } from "@zcode/shared";
 import type { GetAgentDefinitions, LoadAgentDefinitions } from "../subagent/definitions.js";
 import type { RuntimeInputPresentation, TurnExecutionModelFallbackReason } from "@zcode/contracts";
@@ -543,6 +546,8 @@ export interface ExecuteTurnOptionsBase {
   traceContext?: TraceContext;
   /** 当前 Submission 的 Selection 只用于本次执行，并可绑定逐请求依赖。 */
   modelExecution?: ModelExecutionContext;
+  /** 图片视觉桥接模式；只作用于本次 turn 的 provider 请求投影。 */
+  visionBridge?: VisionBridgeMode;
 }
 
 export type ExecuteTurnOptions = ExecuteTurnOptionsBase &
@@ -894,6 +899,8 @@ export interface ProviderContextUsageSnapshot {
 export interface RunModelTextRequestOptions {
   toolSearchEnabled?: boolean;
   abortSignal?: AbortSignal;
+  /** 图片视觉桥接模式；auto 仅在模型不支持图片输入时启用。 */
+  visionBridge?: VisionBridgeMode;
   assistantMessageId: MessageId;
   events: SessionEvent[];
   maxOutputTokens?: number;

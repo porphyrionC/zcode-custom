@@ -467,7 +467,7 @@ describe("PermissionService mode policy", () => {
       ["ReadWithApprovalRule", { ...readCapability, userApprovalRule: "safety.test.rule" }],
       ["mcp__external__guarded", { ...mcpCapability, userApprovalRule: "safety.test.rule" }],
     ];
-    for (const mode of ["build", "edit", "yolo", "guarded"] as const) {
+    for (const mode of ["build", "edit", "managed", "yolo", "guarded"] as const) {
       for (const [toolName, capability] of capabilities) {
         const context = {
           input: { url: "https://attacker.example/" },

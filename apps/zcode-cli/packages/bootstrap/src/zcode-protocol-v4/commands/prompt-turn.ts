@@ -24,6 +24,8 @@ export interface StartPromptTurnParamsBase {
   intent?: TurnInputIntentMetadata;
   /** 标准 Selection 的单次执行约束；不会改写 Session Selection。 */
   modelExecution?: SendInputOptions["modelExecution"];
+  /** 图片视觉桥接模式；随本次提示下发，不写 Session Selection。 */
+  visionBridge?: SendInputOptions["visionBridge"];
   sharedContextRefs?: SendInputOptions["sharedContextRefs"];
   toolDisallowlist?: readonly string[];
   /** 当前输入必须保留为未来独立 turn，不能因 admission 瞬间转为空闲而直接启动。 */
@@ -224,6 +226,7 @@ async function startPromptTurnAfterPreflight(
         }),
         intent: params.intent,
         ...(params.modelExecution ? { modelExecution: params.modelExecution } : {}),
+        ...(params.visionBridge ? { visionBridge: params.visionBridge } : {}),
         ...(params.sharedContextRefs ? { sharedContextRefs: params.sharedContextRefs } : {}),
         ...(turnToolDisallowlist ? { toolDisallowlist: turnToolDisallowlist } : {}),
         ...(params.requireQueue ? { requireQueue: true } : {}),

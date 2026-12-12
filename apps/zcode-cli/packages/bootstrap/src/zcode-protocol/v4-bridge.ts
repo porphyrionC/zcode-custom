@@ -23,6 +23,7 @@ import {
   conversationInputIntentSchema,
   type AttachmentRef,
   type CommandEnvelope,
+  type CommandPayloadMap,
   type ConversationInputIntent,
   type ConversationSnapshot,
   type V4ConversationFileChangesResult,
@@ -147,6 +148,7 @@ const STABLE_FORK_MODES = new Set<CollaborationMode>([
   "plan",
   "build",
   "edit",
+  "managed",
   "yolo",
   "guarded",
   "auto",
@@ -350,7 +352,12 @@ export function resolveInputCommandForAdmission(
     };
   }
   if (envelope.type === "compact") {
-    return { kind: "compact", text: "/compact", attachments: [] };
+    const enhanced = (envelope.payload as CommandPayloadMap["compact"]).enhanced === true;
+    return {
+      kind: "compact",
+      text: enhanced ? "/enhanced-compact" : "/compact",
+      attachments: [],
+    };
   }
   if (envelope.type !== "editUserQuery" && envelope.type !== "retryTurn") return null;
   if (!envelope.sessionId) return null;

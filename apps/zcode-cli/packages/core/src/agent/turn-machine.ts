@@ -5,6 +5,7 @@
 import type {
   TurnState,
   TurnPhase,
+  TurnVisionBridgeMode,
   ToolCall,
   ToolScheduleState,
   PermissionRequestState,
@@ -78,6 +79,7 @@ export class TurnMachineImpl implements TurnMachine {
     input: string,
     traceId?: TraceId,
     turnId?: TurnId,
+    visionBridge?: TurnVisionBridgeMode,
   ): TurnMachineImpl {
     const state = createTurnState(
       turnId ?? createTurnId(),
@@ -85,6 +87,8 @@ export class TurnMachineImpl implements TurnMachine {
       turnNumber,
       traceId ?? (crypto.randomUUID() as TraceId),
       input,
+      undefined,
+      visionBridge,
     );
     return new TurnMachineImpl(state);
   }

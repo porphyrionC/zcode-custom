@@ -25,6 +25,7 @@ const VALID_PERMISSION_MODES = new Set<AgentPermissionMode>([
   "bypassPermissions",
   "default",
   "dontAsk",
+  "managed",
   "plan",
 ]);
 

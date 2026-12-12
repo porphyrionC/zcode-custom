@@ -524,6 +524,10 @@ function ConversationTimelineImpl({
   turnNavigatorQueryRowIdsRef.current = turnNavigatorQueryRowIds;
   const centeredEmptyLayout = centerEmptyStateWithDock && renderUnits.length === 0;
   const responsiveCenteredEmptyLayout = centeredEmptyLayout && !compactEmptyStateWithDock;
+  // 草稿空态（包括选定角色后展示开场白卡片）始终从顶部锚定：
+  // centerEmptyStateWithDock 在开场白卡片分支会变成 false，不能再据此判断是否吸底。
+  // 否则 sessionKey 恢复会沿用上一个会话/草稿的 scrollTop，把卡片顶出滚动视口。
+  const topAnchoredEmptyLayout = Boolean(emptyState) && renderUnits.length === 0;
   // 高频值经 ref 供稳定回调读取（不进依赖数组）。
   const rowsRef = useRef(rows);
   rowsRef.current = rows;
@@ -1201,7 +1205,10 @@ function ConversationTimelineImpl({
     markProgrammaticScroll();
     // 草稿安全居中允许内容在低高度下向下溢出；若沿用真实会话吸底，
     // 顶部安全留白会被滚走。草稿始终展示顶部，真实会话继续吸底。
-    element.scrollTop = responsiveCenteredEmptyLayout ? 0 : element.scrollHeight;
+    // 选定角色后的开场白卡片属于草稿空态，但 centerEmptyStateWithDock 为 false，
+    // 必须用 topAnchoredEmptyLayout 一并覆盖，否则会滚到底部并把卡片顶部裁掉。
+    element.scrollTop =
+      responsiveCenteredEmptyLayout || topAnchoredEmptyLayout ? 0 : element.scrollHeight;
     // 回读取钳制后的落点入账（浏览器会把赋值钳到最大可滚动距离）。
     lastObservedScrollTopRef.current = element.scrollTop;
     syncTurnNavigatorViewport(element);
@@ -1211,10 +1218,22 @@ function ConversationTimelineImpl({
   }, [
     cacheCurrentScrollMemoryState,
     responsiveCenteredEmptyLayout,
+    topAnchoredEmptyLayout,
     markProgrammaticScroll,
     notifyScrollObserversAfterCommit,
     syncTurnNavigatorViewport,
   ]);
+
+  // 草稿空态（含角色开场白卡片）进入/切换时必须回到顶部：滚动容器可能沿用上一个
+  // 会话或上一份草稿的 scrollTop，把卡片上半截滚出视口。只在状态切换时归零，
+  // 不干扰用户随后在小窗口里手动滚动阅读较长开场白。
+  useLayoutEffect(() => {
+    if (!topAnchoredEmptyLayout) return;
+    const element = scrollRef.current;
+    if (!element || element.scrollTop === 0) return;
+    element.scrollTop = 0;
+    lastObservedScrollTopRef.current = 0;
+  }, [sessionKey, topAnchoredEmptyLayout]);
 
   useLayoutEffect(() => {
     const contentColumn = virtualHistoryRef.current;
@@ -1710,7 +1729,9 @@ function ConversationTimelineImpl({
           }
         : null;
     const restore = () => {
-      if (!restoredState || restoredState.wasPinnedToBottom === true) {
+      // 草稿空态不复用历史 scrollTop：草稿的 scrollMemoryKey 只按 workspace/pane 生成，
+      // 会把上一次草稿或会话的落点带进来，造成开场白卡片被滚出视口。
+      if (topAnchoredEmptyLayout || !restoredState || restoredState.wasPinnedToBottom === true) {
         suppressVirtualizerAdjustmentDuringRestoreRef.current = false;
         followingRef.current = initialFollowing();
         setBackToBottomVisible(false);
@@ -1743,6 +1764,7 @@ function ConversationTimelineImpl({
     scrollMemoryKey,
     scrollToBottom,
     sessionKey,
+    topAnchoredEmptyLayout,
     virtualizer,
   ]);
 

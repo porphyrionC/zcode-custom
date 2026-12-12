@@ -99,6 +99,7 @@ import {
   type ComposerSubmissionConfig,
 } from "@/v4/composer/composerSubmissionConfig.js";
 import { useDraftSessionPrewarm } from "@/v4/composer/useDraftSessionPrewarm.js";
+import { useVisionBridgeMode } from "@/v4/composer/useVisionBridgeMode.js";
 import { PersonaPicker } from "@/v4/PersonaPicker.js";
 import { MemberBar } from "@/v4/MemberBar.js";
 import { SessionMemoPanel } from "@/session-memo/SessionMemoPanel.js";
@@ -423,6 +424,11 @@ function submissionConfigFromCommand(
       typeof candidate.planEnabled === "boolean"
         ? candidate.planEnabled
         : candidate.mode === "plan",
+    // 未携带的旧 pending command 回到 auto；on/off 显式保留。
+    visionBridge:
+      candidate.visionBridge === "on" || candidate.visionBridge === "off"
+        ? candidate.visionBridge
+        : "auto",
   };
 }
 
@@ -1322,6 +1328,19 @@ export function SessionPane({
   });
   const modelSelectionView =
     modelSelectionRead.state.status === "ready" ? modelSelectionRead.state.view : null;
+  // 图片桥接是 Composer 级偏好（下一次 Submission 生效），不写 Session 配置；
+  // auto 模式仍按当前模型能力判断，避免把强制 on 带到多模态模型。
+  const visionBridge = useVisionBridgeMode();
+  const selectedModelSupportsImage = useMemo(() => {
+    const providerId = draftConfig?.provider;
+    const modelId = draftConfig?.model;
+    if (!providerId || !modelId || !modelSelectionView) return null;
+    const model = modelSelectionView.providers
+      .find((candidate) => candidate.providerId === providerId)
+      ?.models.find((candidate) => candidate.modelId === modelId);
+    const supportsImage = model?.config.properties?.inputFormat?.supportsImage;
+    return typeof supportsImage === "boolean" ? supportsImage : null;
+  }, [draftConfig?.model, draftConfig?.provider, modelSelectionView]);
   const draftModelSelectionRevisionRef = useRef<number | null>(null);
   useEffect(() => {
     if (sessionId !== null) {
@@ -1347,12 +1366,18 @@ export function SessionPane({
   }, [draftConfigRef, modelSelectionView?.revision, sessionId, workspaceIdentity, workspacePath]);
   const recommendStartPlan = useStartPlanRecommendation(modelSelectionView);
   const createSubmissionFromComposer = useCallback(
-    () => createComposerSubmissionConfig(draftConfigRef.current, modelSelectionView),
-    [draftConfigRef, modelSelectionView],
+    () =>
+      createComposerSubmissionConfig(
+        draftConfigRef.current,
+        modelSelectionView,
+        visionBridge.mode,
+      ),
+    [draftConfigRef, modelSelectionView, visionBridge.mode],
   );
   const composerSubmissionReady = useMemo(
-    () => createComposerSubmissionConfig(draftConfig, modelSelectionView) !== null,
-    [draftConfig, modelSelectionView],
+    () =>
+      createComposerSubmissionConfig(draftConfig, modelSelectionView, visionBridge.mode) !== null,
+    [draftConfig, modelSelectionView, visionBridge.mode],
   );
   const codingPlanUpgradeDialog = useOptionalCodingPlanUpgradeDialog();
   const openSettingsTab = useOptionalTabStore((state) => state.openSettingsTab);
@@ -2595,6 +2620,8 @@ export function SessionPane({
       switch (command.kind) {
         case "compact":
           type = "compact";
+          // 增强压缩复用 compact 的锁、排队和 toast；仅多带一个 additive flag。
+          payload = command.enhanced ? { enhanced: true } : {};
           break;
         case "sendGoalCommand":
           type = "sendGoalCommand";
@@ -2660,6 +2687,22 @@ export function SessionPane({
     },
     [dispatchCommand, intl, settleCurrentQueueInputs],
   );
+
+  const handleEnhancedCompact = useCallback(async () => {
+    if (!sessionId) return;
+    try {
+      await dispatchSlashCommand(
+        { kind: "compact", displayText: "增强压缩", enhanced: true },
+        sessionId,
+        undefined,
+        undefined,
+        undefined,
+      );
+    } catch (error) {
+      logger.warn("[v4-pane] enhanced compact failed", error);
+      toast("增强压缩启动失败");
+    }
+  }, [dispatchSlashCommand, sessionId]);
 
   const dispatchSendTextAfterConfig = useCallback(
     async (
@@ -4481,6 +4524,10 @@ export function SessionPane({
       modelSelectionView={modelSelectionView}
       modelSelectionState={modelSelectionRead.state}
       modelSelectionReload={modelSelectionRead.reload}
+      visionBridgeMode={visionBridge.mode}
+      onSetVisionBridgeMode={visionBridge.setMode}
+      selectedModelSupportsImage={selectedModelSupportsImage}
+      onEnhancedCompact={handleEnhancedCompact}
       attachmentSessionId={effectiveSessionId}
       attachmentPut={attachmentPut}
       onRuntimeRestart={onRuntimeRestart}
@@ -4699,12 +4746,29 @@ export function SessionPane({
     },
     [attachmentPut, sessionId, runtimeReady, readOnly, draftNavigationKey],
   );
+  // 新建任务页的柔光：只做背景氛围，放在 composer 的过渡层之外，避免 will-change 图层
+  // 把径向渐变裁成矩形；宽度明显大于输入框，形成图中那种弥散光晕。
+  const draftComposerGlow =
+    isDraft && !isFloatingPresentation ? (
+      <div
+        aria-hidden="true"
+        data-draft-composer-glow="true"
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[min(320px,50vh)] w-[min(1480px,100vw)] -translate-x-1/2 -translate-y-1/2 blur-2xl"
+        style={{
+          background:
+            "radial-gradient(ellipse 50% 50% at 50% 50%, rgba(191,219,254,0.58) 0%, rgba(219,234,254,0.42) 38%, rgba(239,246,255,0.16) 62%, rgba(255,255,255,0) 80%)",
+        }}
+      />
+    ) : null;
   // 进入/退出分享时 chat dock 与分享 dock 高度不同；共享同一个 grid 单元做上下位移淡入淡出，
   // 避免父高度突变导致的硬跳。prefers-reduced-motion 由 transition 组件内部降级为立即切换。
   const conversationBottomDock = conversationBottomDockContent ? (
-    <ConversationBottomDockTransition mode={shareActive && sessionId ? "confirmation" : "chat"}>
-      {conversationBottomDockContent}
-    </ConversationBottomDockTransition>
+    <div className="relative w-full">
+      {draftComposerGlow}
+      <ConversationBottomDockTransition mode={shareActive && sessionId ? "confirmation" : "chat"}>
+        {conversationBottomDockContent}
+      </ConversationBottomDockTransition>
+    </div>
   ) : null;
 
   return (

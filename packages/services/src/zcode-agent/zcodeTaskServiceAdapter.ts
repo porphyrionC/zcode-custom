@@ -3311,6 +3311,8 @@ function toZCodeMode(mode: ZCodeTaskMode | undefined): ZCodeSessionMode | undefi
       return "edit";
     case "guarded":
       return "guarded";
+    case "managed":
+      return "managed";
     case "yolo":
     case "bypassPermissions":
     case "dontAsk":

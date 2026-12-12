@@ -61,8 +61,8 @@ describe("Guarded is an opt-in mode, not a global gate", () => {
       expect(parsed.mode).toBe(mode);
     }
   });
-  it.each(["guarded", "yolo", "build", "edit", "plan", "auto"] as CollaborationMode[])(
-    "inheritance from %s only transforms YOLO children",
+  it.each(["guarded", "managed", "yolo", "build", "edit", "plan", "auto"] as CollaborationMode[])(
+    "inheritance tightens YOLO children to the parent boundary mode",
     (parent) => {
       for (const child of [
         "yolo",
@@ -71,9 +71,14 @@ describe("Guarded is an opt-in mode, not a global gate", () => {
         "plan",
         "auto",
         "guarded",
+        "managed",
       ] as CollaborationMode[]) {
         expect(inheritPermissionMode(parent, child)).toBe(
-          parent === "guarded" && child === "yolo" ? "guarded" : child,
+          child === "yolo" && parent === "guarded"
+            ? "guarded"
+            : child === "yolo" && parent === "managed"
+              ? "managed"
+              : child,
         );
       }
     },
@@ -92,6 +97,13 @@ describe("Guarded is an opt-in mode, not a global gate", () => {
     ["edit", "yolo", "edit"],
     ["edit", "build", "build"],
     ["edit", "plan", "plan"],
+    ["edit", "managed", "edit"],
+    ["managed", "yolo", "managed"],
+    ["managed", "guarded", "managed"],
+    ["managed", "build", "build"],
+    ["managed", "plan", "plan"],
+    ["managed", "auto", "managed"],
+    ["guarded", "managed", "managed"],
     ["guarded", "yolo", "guarded"],
     ["guarded", "edit", "edit"],
     ["yolo", "yolo", "yolo"],
@@ -100,16 +112,34 @@ describe("Guarded is an opt-in mode, not a global gate", () => {
     ["yolo", "auto", "yolo"],
     ["auto", "plan", "auto"],
     ["auto", "yolo", "auto"],
+    ["auto", "managed", "auto"],
+    ["yolo", "managed", "managed"],
   ] as Array<[CollaborationMode, CollaborationMode, CollaborationMode]>)(
     "restricting parent %s with child %s yields %s",
     (parent, child, expected) => {
       expect(restrictPermissionMode(parent, child)).toBe(expected);
     },
   );
-  it("requires once approval only in guarded and preserves YOLO baseline for nonmatches", () => {
+  function decideCommand(command: string, mode: CollaborationMode) {
+    const input = { command };
+    const capability = bashToolEntry.resolvePermissionCapability?.(input, {
+      mode,
+      bashShellSelection: {
+        dialect: "posix",
+        source: "auto-detected",
+        display: { name: "bash" },
+      },
+    });
+    return new PermissionService().checkPermission(
+      { toolName: "Bash", input, mode, riskLevel: "high" },
+      { ...bashToolEntry.metadata, ...capability },
+    );
+  }
+
+  it("requires once approval only for boundary/dangerous modes and preserves YOLO baseline", () => {
     const service = new PermissionService();
-    for (const mode of ["guarded", "yolo"] as const) {
-      for (const command of ["rm -rf build", "echo hello", "bash -c 'rm -rf build'"]) {
+    for (const mode of ["guarded", "managed", "yolo"] as const) {
+      for (const command of ["rm -rf build", "echo hello"]) {
         const input = { command };
         const capability = bashToolEntry.resolvePermissionCapability?.(input, {
           mode,
@@ -123,14 +153,21 @@ describe("Guarded is an opt-in mode, not a global gate", () => {
           { toolName: "Bash", input, mode, riskLevel: "high" },
           { ...bashToolEntry.metadata, ...capability },
         );
-        expect(decision.decision).toBe(
-          mode === "guarded" && command === "rm -rf build" ? "ask" : "allow",
-        );
-        expect(decision.approvalMode).toBe(
-          mode === "guarded" && command === "rm -rf build" ? "user-once" : undefined,
-        );
+        const singleUseAsk =
+          (mode === "guarded" || mode === "managed") && command === "rm -rf build";
+        expect(decision.decision).toBe(singleUseAsk ? "ask" : "allow");
+        expect(decision.approvalMode).toBe(singleUseAsk ? "user-once" : undefined);
       }
     }
+
+    // 托管模式对无法证明安全的包装命令保持普通询问；guarded 仍按 YOLO 放行。
+    expect(decideCommand("bash -c 'rm -rf build'", "guarded")).toMatchObject({
+      decision: "allow",
+    });
+    expect(decideCommand("bash -c 'rm -rf build'", "managed")).toMatchObject({
+      decision: "ask",
+      ruleId: "mode.managed.requiresApproval",
+    });
   });
 
   // 2026-09-17 review：selection 缺失是基础设施状态，不能让 guarded 静默退回 YOLO。

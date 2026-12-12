@@ -18,6 +18,7 @@ const zcodeTaskModeRealtimeValues = [
   "guarded",
   "plan",
   "edit",
+  "managed",
   "acceptEdits",
   "auto",
   "dontAsk",

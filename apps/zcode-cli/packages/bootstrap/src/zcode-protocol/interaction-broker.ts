@@ -78,7 +78,10 @@ export function createProtocolInteractionBroker(
             : requestPermission(context, request, registeredOptions);
       const result = requestResult.catch((error: unknown) => {
         // 协议错误只在适配层翻译；core 不识别传输错误码，也不能把基础设施故障当用户拒绝。
-        if (request.mode === "guarded" && error instanceof ProtocolRequestError) {
+        if (
+          (request.mode === "guarded" || request.mode === "managed") &&
+          error instanceof ProtocolRequestError
+        ) {
           const type =
             error.code === PROTOCOL_CLIENT_REQUEST_ERROR_CODES.cancelled
               ? CoreErrorType.ToolCancelled

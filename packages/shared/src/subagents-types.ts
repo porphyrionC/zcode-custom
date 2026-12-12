@@ -32,6 +32,7 @@ export type AgentPermissionMode =
   | "bypassPermissions"
   | "default"
   | "dontAsk"
+  | "managed"
   | "plan";
 
 export type AgentColor =

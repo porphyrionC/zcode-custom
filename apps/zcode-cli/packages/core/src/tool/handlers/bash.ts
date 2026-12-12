@@ -3,6 +3,7 @@
 // ============================================================
 
 import { matchDangerousCommand } from "./guarded/command.js";
+import { classifyManagedBashCommand } from "./managed-command-policy.js";
 import {
   BashInputSchema,
   BashInputJsonSchema,
@@ -116,6 +117,26 @@ export function resolveBashPermissionCapability(
   context?: ToolRuntimePermissionCapabilityContext,
 ): ToolRuntimePermissionCapability | undefined {
   const command = readStringProperty(input, "command");
+  // 托管模式：系统级破坏硬拒绝、严重破坏单次询问、安全开发命令自动放行。
+  // 该分支只读 managed，不改变 guarded 的既有判定。
+  if (command && context?.mode === "managed") {
+    const verdict = classifyManagedBashCommand(command, context);
+    if (verdict.kind === "deny") {
+      return { managedDeny: { ruleId: verdict.ruleId, reason: verdict.reason } };
+    }
+    if (verdict.kind === "ask") {
+      return { userApprovalRule: verdict.ruleId };
+    }
+    if (verdict.kind === "allow") {
+      return {
+        autoApproved: true,
+        destructive: false,
+        needsApproval: false,
+        riskLevel: "medium",
+        sideEffectScope: "workspace",
+      };
+    }
+  }
   if (command && context?.mode === "guarded") {
     // selection 缺失是基础设施状态而非语法边界；与下方 isRuntimeReadOnlyBashCommand 一致按 POSIX
     // 文法匹配，避免 guarded 在 selection 尚未初始化时静默退回 YOLO。显式 legacy-shell 仍 unsupported。

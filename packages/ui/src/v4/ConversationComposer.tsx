@@ -47,10 +47,14 @@ import type {
   AttachmentRef,
   ConversationSnapshot,
   SessionConfigState,
+  VisionBridgeMode,
 } from "@zcode/shared/zcode-protocol-v4";
 import {
+  ArchiveIcon,
   ArrowUpIcon,
   ClipboardPenLineIcon,
+  EyeIcon,
+  EyeOffIcon,
   InfoIcon,
   RotateCcwIcon,
   SquareIcon,
@@ -408,6 +412,17 @@ export interface ConversationComposerProps {
   modelSelectionState?: ModelSelectionState;
   /** Model Selection 首次读取失败后的显式重试入口。 */
   modelSelectionReload?: () => void;
+  /**
+   * 图片视觉桥接三态（auto/on/off）。auto 只在当前模型不支持图片输入时启用；
+   * 用户点击按钮循环切换，状态属于下一次 Submission，不写 Session 配置。
+   */
+  visionBridgeMode?: VisionBridgeMode;
+  /** 设置到指定模式；按钮点击后由模式弹窗直接选择 自动/开启/关闭。 */
+  onSetVisionBridgeMode?: (mode: VisionBridgeMode) => void;
+  /** 当前选中模型是否原生支持图片；null 表示能力未知（按不支持处理）。 */
+  selectedModelSupportsImage?: boolean | null;
+  /** 增强压缩：先整理会话备忘录，再执行普通 compact。 */
+  onEnhancedCompact?: () => void | Promise<void>;
   /** 草稿态使用预热 session 作附件 transaction 载体。 */
   attachmentSessionId?: string | null;
   attachmentPut: AttachmentPutFn;
@@ -513,6 +528,10 @@ function ConversationComposerImpl({
   modelSelectionView = null,
   modelSelectionState = MODEL_SELECTION_LOADING_STATE,
   modelSelectionReload,
+  visionBridgeMode = "auto",
+  onSetVisionBridgeMode,
+  selectedModelSupportsImage = null,
+  onEnhancedCompact,
   attachmentSessionId = null,
   attachmentPut,
   onRuntimeRestart,
@@ -719,6 +738,9 @@ function ConversationComposerImpl({
   const [pdfAttachmentPreview, setPdfAttachmentPreview] =
     useState<ChatMediaAttachmentPreviewTarget | null>(null);
   const [pdfAttachmentPreviewOpen, setPdfAttachmentPreviewOpen] = useState(false);
+  // 识图增强模式弹窗：用户在这里直接选择 自动/开启/关闭。
+  const [visionBridgeNoticeOpen, setVisionBridgeNoticeOpen] = useState(false);
+  const [enhancedCompactNoticeOpen, setEnhancedCompactNoticeOpen] = useState(false);
   const attachmentPreviewTitle = intl.formatMessage({
     id: "chat.attachments.preview.open",
   });
@@ -2030,11 +2052,82 @@ function ConversationComposerImpl({
     ],
   );
 
-  // 左下：模式选择 + CUA 入口 + 当前 session 后台任务入口。followupMode 由 app 设置页同步到 CLI，
-  // 不在 composer 暴露局部开关；后台入口只消费同一 snapshot，不维护第二份任务状态。
+  // 左下：识图桥接 + 模式选择 + CUA 入口 + 当前 session 后台任务入口。
+  // followupMode 由 app 设置页同步到 CLI，不在 composer 暴露局部开关；
+  // 后台入口只消费同一 snapshot，不维护第二份任务状态。
+  const visionBridgeModeLabel =
+    visionBridgeMode === "on" ? "开启" : visionBridgeMode === "off" ? "关闭" : "自动";
+  const visionBridgeTooltip =
+    visionBridgeMode === "on"
+      ? "识图增强：开启。点击可选择模式"
+      : visionBridgeMode === "off"
+        ? "识图增强：关闭。点击可选择模式"
+        : selectedModelSupportsImage === true
+          ? "识图增强：自动（当前模型原生支持图片，会跳过增强）。点击可选择模式"
+          : "识图增强：自动（当前模型不能直接读图时启用）。点击可选择模式";
+  const applyVisionBridgeMode = useCallback(
+    (mode: VisionBridgeMode) => {
+      onSetVisionBridgeMode?.(mode);
+    },
+    [onSetVisionBridgeMode],
+  );
+  const selectVisionBridgeMode = (mode: VisionBridgeMode) => {
+    applyVisionBridgeMode(mode);
+    setVisionBridgeNoticeOpen(false);
+  };
+  const closeVisionBridgeNotice = () => setVisionBridgeNoticeOpen(false);
   const leadingActionsNode = useMemo(
     () => (
       <>
+        {onSetVisionBridgeMode ? (
+          <ControlHintTooltip title={visionBridgeTooltip}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className={cn(
+                "h-7 shrink-0 gap-1 rounded-md px-2 text-ui-sm",
+                visionBridgeMode === "off"
+                  ? "text-foreground-subtle hover:bg-hover hover:text-foreground"
+                  : "bg-primary/10 text-primary hover:bg-primary/15",
+              )}
+              onClick={() => setVisionBridgeNoticeOpen(true)}
+              aria-label={visionBridgeTooltip}
+              aria-pressed={visionBridgeMode !== "off"}
+              data-vision-bridge-mode={visionBridgeMode}
+            >
+              {visionBridgeMode === "off" ? (
+                <EyeOffIcon className="size-3.5" />
+              ) : (
+                <EyeIcon className="size-3.5" />
+              )}
+              <span className="hidden whitespace-nowrap @sm/composer:inline">识图增强</span>
+              <span
+                className={cn(
+                  "whitespace-nowrap text-ui-xs",
+                  visionBridgeMode === "off" ? "text-foreground-subtle" : "text-primary/80",
+                )}
+              >
+                {visionBridgeModeLabel}
+              </span>
+            </Button>
+          </ControlHintTooltip>
+        ) : null}
+        {sessionId && onEnhancedCompact ? (
+          <ControlHintTooltip title="增强压缩：先让模型把重要内容写入备忘录，再压缩上下文">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-7 shrink-0 gap-1 rounded-md px-2 text-ui-sm text-foreground-subtle hover:bg-hover hover:text-foreground"
+              onClick={() => setEnhancedCompactNoticeOpen(true)}
+              aria-label="增强压缩"
+            >
+              <ArchiveIcon className="size-3.5" />
+              <span className="hidden whitespace-nowrap @sm/composer:inline">增强压缩</span>
+            </Button>
+          </ControlHintTooltip>
+        ) : null}
         <V4ComposerModeSwitch
           workspacePath={workspacePath}
           workspaceIdentity={workspaceIdentity}
@@ -2068,11 +2161,18 @@ function ConversationComposerImpl({
       draftConfig,
       handleConfigPickerOpenChange,
       backgroundWorkOpenTarget,
+      onEnhancedCompact,
       onOpenRunningBackgroundWorks,
+      onSetVisionBridgeMode,
       onSwitchMode,
       provider,
       remoteSessionId,
       runningSubagentCount,
+      selectedModelSupportsImage,
+      sessionId,
+      visionBridgeMode,
+      visionBridgeModeLabel,
+      visionBridgeTooltip,
       snapshot?.backgroundWorks,
       workspaceIdentity,
       workspacePath,
@@ -2209,6 +2309,147 @@ function ConversationComposerImpl({
           if (!open) setPdfAttachmentPreview(null);
         }}
       />
+      <Dialog
+        open={visionBridgeNoticeOpen}
+        onOpenChange={(open) => {
+          if (!open) closeVisionBridgeNotice();
+        }}
+      >
+        <DialogContent showCloseButton={false} className="max-w-lg gap-5 p-6 sm:p-7">
+          <DialogHeader className="gap-2 pe-2">
+            <DialogTitle className="text-xl font-semibold">识图增强</DialogTitle>
+            <DialogDescription className="text-ui-base/relaxed">
+              识图增强是一项辅助能力：当模型本身不能直接读取图片时，它会把图片转换成带文字、位置和置信度的结构化描述，再交给模型参考。
+              <span className="mt-2 block">
+                当前模式：
+                <span className="font-medium text-foreground">{visionBridgeModeLabel}</span>
+              </span>
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-2 rounded-xl border border-border/70 bg-surface/60 p-4 text-ui-base/relaxed text-foreground-subtle">
+            <p className="font-medium text-foreground">请注意</p>
+            <ul className="list-disc space-y-1 ps-5">
+              <li>结果来自本地识图与版面分析，不保证准确，也不等于模型真的“看见”了图片。</li>
+              <li>图标含义、图表结论、照片内容等可能无法理解，请以原图为准。</li>
+              <li>如果当前模型本身支持图片输入，请不要开启此功能，直接发图效果更好。</li>
+            </ul>
+          </div>
+
+          <div
+            className={cn(
+              "rounded-xl border p-4 text-ui-base/relaxed",
+              selectedModelSupportsImage === true
+                ? "border-warning/30 bg-warning/10 text-warning"
+                : "border-border/70 bg-surface/60 text-foreground-subtle",
+            )}
+          >
+            {selectedModelSupportsImage === true
+              ? "当前模型已标记为可接收图片，通常不需要开启识图增强；直接发图效果更好。"
+              : selectedModelSupportsImage === false
+                ? "当前模型未标记为可接收图片。如果你确认它支持图片，请先在模型设置中勾选“可接收图片”；否则可以使用识图增强。"
+                : "当前模型是否支持图片尚未标记。如果你确认它支持，请先在模型设置中勾选“可接收图片”。"}
+          </div>
+
+          <div className="space-y-1.5 text-ui-base/relaxed text-foreground-subtle">
+            <p className="font-medium text-foreground">如果模型本身支持图片</p>
+            <p>
+              如果你已经确认该模型可以接收图片，请在设置中把它标记为“可接收图片”，而不是开启识图增强：
+            </p>
+            <p>设置 → 模型设置 → 编辑模型配置 → 高级设置 → 勾选“可接收图片”。</p>
+            {onOpenModelSettings ? (
+              <button
+                type="button"
+                className="cursor-pointer text-primary underline underline-offset-2 hover:text-primary/80"
+                onClick={() => {
+                  closeVisionBridgeNotice();
+                  onOpenModelSettings();
+                }}
+              >
+                打开模型设置
+              </button>
+            ) : null}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              {visionBridgeMode !== "off" ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="text-foreground-subtle"
+                  onClick={() => selectVisionBridgeMode("off")}
+                >
+                  关闭识图增强
+                </Button>
+              ) : null}
+            </div>
+            <div className="flex items-center gap-2">
+              <Button type="button" variant="ghost" onClick={closeVisionBridgeNotice}>
+                取消
+              </Button>
+              <Button
+                type="button"
+                variant={visionBridgeMode === "auto" ? "secondary" : "ghost"}
+                onClick={() => selectVisionBridgeMode("auto")}
+              >
+                自动
+              </Button>
+              <Button type="button" onClick={() => selectVisionBridgeMode("on")}>
+                开启
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+      <Dialog
+        open={enhancedCompactNoticeOpen}
+        onOpenChange={(open) => {
+          if (!open) setEnhancedCompactNoticeOpen(false);
+        }}
+      >
+        <DialogContent showCloseButton={false} className="max-w-lg gap-5 p-6 sm:p-7">
+          <DialogHeader className="gap-2 pe-2">
+            <DialogTitle className="text-xl font-semibold">增强压缩</DialogTitle>
+            <DialogDescription className="text-ui-base/relaxed">
+              增强压缩会先让模型把“不能被遗忘”的内容写入会话备忘录，再执行一次上下文压缩。
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-2 rounded-xl border border-border/70 bg-surface/60 p-4 text-ui-base/relaxed text-foreground-subtle">
+            <p className="font-medium text-foreground">会优先记录</p>
+            <ul className="list-disc space-y-1 ps-5">
+              <li>当前任务目标、进行到哪一步、下一步要做什么</li>
+              <li>必须保留的用户约束和已确认的决定</li>
+              <li>失败路径、环境问题、关键文件和命令</li>
+              <li>压缩后如果丢失会导致返工的信息</li>
+            </ul>
+          </div>
+
+          <div className="space-y-1.5 text-ui-base/relaxed text-foreground-subtle">
+            <p>备忘录不会被压缩。压缩完成后，模型会收到备忘录索引，需要细节时会用 MemoSearch / MemoRead 查看。</p>
+            <p className="text-warning">
+              会额外消耗一次模型请求，耗时比普通 /compact 更长；自动压缩和普通 /compact
+              不受影响。
+            </p>
+          </div>
+
+          <div className="flex items-center justify-end gap-2">
+            <Button type="button" variant="ghost" onClick={() => setEnhancedCompactNoticeOpen(false)}>
+              取消
+            </Button>
+            <Button
+              type="button"
+              onClick={() => {
+                setEnhancedCompactNoticeOpen(false);
+                void onEnhancedCompact?.();
+              }}
+            >
+              开始增强压缩
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
       <Dialog
         open={heldQueueConfirmation !== null}
         onOpenChange={(open) => {

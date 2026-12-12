@@ -38,7 +38,7 @@ export function interpretPermissionResponse(params: {
 }): PermissionResponseTransition {
   const { deps, toolCall, entry, mode, decision, outcome, requestId } = params;
   const response = outcome.result;
-  if (mode === "guarded")
+  if (mode === "guarded" || mode === "managed")
     validatePermissionResponse(response, decision.approvalMode === "user-once");
   if (response.decision === "deny") {
     return {
@@ -76,10 +76,10 @@ export function interpretPermissionResponse(params: {
   let input = params.input;
   if (
     response.decision === "modify" ||
-    (mode === "guarded" && response.modifiedInput !== undefined)
+    ((mode === "guarded" || mode === "managed") && response.modifiedInput !== undefined)
   ) {
     input = preparePermissionInput(response.modifiedInput ?? input, entry, deps);
-    if (mode === "guarded") {
+    if (mode === "guarded" || mode === "managed") {
       input = snapshotPermissionInput(input);
       // 根因：把用户已批准的修改当作 Hook 提案会重复询问；broker 的批准/答案均完成本次请求。
       // 来源取真实 responder，Hook 改写仍重判，不能通过响应载荷自报为用户批准。

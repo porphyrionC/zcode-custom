@@ -35,6 +35,7 @@ export function isCollaborationMode(value: unknown): value is CollaborationMode 
     value === "plan" ||
     value === "build" ||
     value === "edit" ||
+    value === "managed" ||
     value === "yolo" ||
     value === "guarded" ||
     value === "auto"

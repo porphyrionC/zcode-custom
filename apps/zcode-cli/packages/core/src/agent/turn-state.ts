@@ -43,6 +43,9 @@ export type TurnPhase = (typeof TurnPhase)[keyof typeof TurnPhase];
 // Turn State
 // -----------------------------------------------
 
+/** 与 v4 protocol 的 visionBridgeModeSchema 保持同一字面量；避免 agent 层依赖 protocol 包。 */
+export type TurnVisionBridgeMode = "auto" | "on" | "off";
+
 export interface TurnState {
   id: TurnId;
   sessionId: SessionId;
@@ -51,6 +54,8 @@ export interface TurnState {
   traceId: TraceId;
   input: string;
   attachments?: TurnAttachment[];
+  /** 本轮图片视觉桥接模式；缺省按 off，保持旧行为。 */
+  visionBridge?: TurnVisionBridgeMode;
   modelRequest?: ModelRequestState;
   streamingContent: string;
   finalResponse?: string;
@@ -188,6 +193,7 @@ export function createTurnState(
   traceId: TraceId,
   input: string,
   attachments?: TurnAttachment[],
+  visionBridge?: TurnVisionBridgeMode,
 ): TurnState {
   return {
     id,
@@ -197,6 +203,7 @@ export function createTurnState(
     traceId,
     input,
     attachments,
+    visionBridge,
     streamingContent: "",
     toolCalls: [],
     toolResults: [],

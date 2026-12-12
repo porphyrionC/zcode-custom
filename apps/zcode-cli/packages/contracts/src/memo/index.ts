@@ -5,6 +5,7 @@
 // it dies with the session and is never shared across sessions.
 
 import { z } from "zod";
+import type { Model } from "../model/index.js";
 import type { TraceContext } from "../tracing/tracer.js";
 
 export const SESSION_MEMO_STATUSES = [
@@ -205,8 +206,16 @@ export interface SessionMemoCurationReceipt {
   summary: string;
 }
 
+export type SessionMemoCurationFocus = "enhanced_compact";
+
 export interface SessionMemoCurationInput {
   reason?: string;
+  /** 增强压缩要求 curator 优先保留当前任务状态与下一步。 */
+  focus?: SessionMemoCurationFocus;
+  /** 与本次 compact 使用同一模型，避免上下文窗口/摘要风格分叉。 */
+  model?: Model;
+  /** curator 输入的历史 token 上限；超出时保留最早用户输入与最近上下文。 */
+  maxInputTokens?: number;
   abortSignal?: AbortSignal;
   traceContext?: TraceContext;
 }

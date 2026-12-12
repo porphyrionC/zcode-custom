@@ -233,6 +233,7 @@ function normalizeCronAutomationMode(
       return undefined;
     case "plan":
     case "edit":
+    case "managed":
     case "guarded":
     case "yolo":
     case "build":

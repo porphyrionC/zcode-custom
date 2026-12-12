@@ -427,6 +427,10 @@ export interface ToolPersistedModelContentInput {
 
 export interface ToolRuntimePermissionCapability {
   userApprovalRule?: string;
+  /** 托管模式：命令策略判定为安全开发命令，允许自动执行。 */
+  autoApproved?: boolean;
+  /** 托管模式：确定性硬拒绝（系统级不可逆破坏），先于任何 allow 规则。 */
+  managedDeny?: { ruleId: string; reason: string };
   allowedInPlanMode?: boolean;
   destructive?: boolean;
   needsApproval?: boolean;

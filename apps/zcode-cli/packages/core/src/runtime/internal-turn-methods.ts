@@ -104,6 +104,7 @@ export interface AgentRuntimeTurnMethods {
     abortSignal?: AbortSignal,
     inputId?: string,
     model?: Model,
+    options?: { enhancedMemo?: boolean },
   ): Promise<TurnResult>;
   executeRewindCommand(
     input: string,

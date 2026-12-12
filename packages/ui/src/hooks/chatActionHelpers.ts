@@ -6,6 +6,7 @@ const ZCODE_TASK_MODE_VALUES: readonly ZCodeTaskMode[] = [
   "guarded",
   "plan",
   "edit",
+  "managed",
   "acceptEdits",
   "auto",
   "dontAsk",

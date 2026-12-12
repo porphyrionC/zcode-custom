@@ -165,6 +165,8 @@ export function toZCodeTaskMode(mode: ZCodeTaskMode | undefined): ZCodeSessionMo
       return "plan";
     case "edit":
       return "edit";
+    case "managed":
+      return "managed";
     case "guarded":
       return "guarded";
     case "yolo":

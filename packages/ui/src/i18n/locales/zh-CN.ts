@@ -6448,6 +6448,9 @@ const zhCN: Record<string, string> = {
   "mode.acceptEdits": "接受编辑",
   "mode.label.glm.default": "默认模式",
   "mode.label.glm.build": "变更前确认",
+  "mode.label.glm.managed": "托管模式",
+  "mode.description.glm.managed":
+    "工作区内的常规操作自动执行；系统级破坏直接拦截，越界与不可逆操作需单次确认。",
   "mode.label.glm.edit": "自动编辑",
   "mode.label.glm.plan": "计划模式",
   "mode.label.glm.guarded": "自主模式",

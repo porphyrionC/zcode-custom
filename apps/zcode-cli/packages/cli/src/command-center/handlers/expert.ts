@@ -62,7 +62,11 @@ export async function handleExpertCommand(
         response: "Expert workflow is not available in this client.",
       };
     }
-    if (deps.setMode && (deps.getMode?.() ?? app.getMode?.()) !== "guarded") {
+    if (
+    deps.setMode &&
+    (deps.getMode?.() ?? app.getMode?.()) !== "guarded" &&
+    (deps.getMode?.() ?? app.getMode?.()) !== "managed"
+  ) {
       await deps.setMode("yolo");
     }
     const result = await app.resumeExpertWorkflow({
@@ -83,7 +87,11 @@ export async function handleExpertCommand(
       response: "Expert workflow is not available in this client.",
     };
   }
-  if (deps.setMode && (deps.getMode?.() ?? app.getMode?.()) !== "guarded") {
+  if (
+    deps.setMode &&
+    (deps.getMode?.() ?? app.getMode?.()) !== "guarded" &&
+    (deps.getMode?.() ?? app.getMode?.()) !== "managed"
+  ) {
     await deps.setMode("yolo");
   }
   const task = parsed.action === "start" ? parsed.task : "";

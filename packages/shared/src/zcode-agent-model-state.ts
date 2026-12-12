@@ -23,6 +23,12 @@ const ZCODE_AGENT_MODE_OPTIONS = [
     description: "Ask before each file changes.",
   },
   {
+    id: "managed",
+    name: "Managed mode",
+    description:
+      "Run routine workspace actions automatically; block destructive actions and ask at boundaries.",
+  },
+  {
     id: "guarded",
     name: "Autonomous mode",
     description: "Ask when there’s risk",

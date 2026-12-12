@@ -68,7 +68,12 @@ async function createSession(
     try {
       await applyRequestedSessionConfig(host, record, payload.config);
     } catch (error) {
-      if (payload.config.mode === "guarded" || payload.firstInput?.mode === "guarded") {
+      if (
+        payload.config.mode === "guarded" ||
+        payload.config.mode === "managed" ||
+        payload.firstInput?.mode === "guarded" ||
+        payload.firstInput?.mode === "managed"
+      ) {
         // 根因：旧 catch 吞掉模式应用失败后仍提交首轮，Guarded 会静默退化。
         try {
           await host.deleteSession?.(sessionId);

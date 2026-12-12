@@ -30,6 +30,7 @@ import {
 import { highspeedMessageMetaSchema } from "../highspeed.js";
 import { sharedContextRefSchema } from "./shared-context-ref.js";
 import { conversationInputSourceSchema } from "./input-intent.js";
+import { visionBridgeModeSchema } from "./vision-bridge.js";
 export type { SharedContextRef } from "./shared-context-ref.js";
 export * from "./workflow-command-rejections.js";
 
@@ -120,6 +121,8 @@ export const commandPayloadSchemas = {
       modelSelection: modelSelectionSchema.optional(),
       mode: submissionModeSchema.optional(),
       planEnabled: z.boolean().optional(),
+      // 图片视觉桥接（additive）：auto/on/off。缺省按 off，旧发送端行为不变。
+      visionBridge: visionBridgeModeSchema.optional(),
       // 本次执行仍使用上面的标准 Selection；这里只携带不持久化语义、动态鉴权和 child 策略。
       // 仅 idle startNow 接受，防止 Secret/Ticket 进入普通 CommandInbox。
       modelExecution: modelExecutionSchema.optional(),
@@ -170,7 +173,11 @@ export const commandPayloadSchemas = {
   }),
   // compact 是输入型维护命令：idle 时立即执行，busy/held 时进入 FIFO。
   // 因为 admission 与当前 revision 无关，不走 CAS；sourceCommandId 提供幂等边界。
-  compact: z.object({}),
+  compact: z.object({
+    // additive：增强压缩先强制整理会话备忘录，再走原有 compact。
+    // 缺省 false，普通 /compact 与自动压缩行为不变。
+    enhanced: z.boolean().optional(),
+  }),
   // running 时对稳定 assistant row 可用。
   forkAssistant: z.object({
     target: conversationRowTargetSchema,
@@ -269,7 +276,7 @@ export const commandPayloadSchemas = {
   // additive（冻结面按黄金测试背书演进）：agent 协作模式切换。
   // 值域 = core CollaborationMode 的可切换子集（auto 非用户可切，不进 UI 命令面）。
   switchCollaborationMode: z.object({
-    mode: z.enum(["build", "edit", "plan", "yolo", "guarded"]),
+    mode: z.enum(["build", "edit", "managed", "plan", "yolo", "guarded"]),
   }),
   setFollowupMode: z.object({ mode: z.enum(["queue", "guide"]) }),
   pauseGoal: z.object({}),

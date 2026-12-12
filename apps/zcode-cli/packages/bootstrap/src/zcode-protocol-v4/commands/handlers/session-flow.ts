@@ -148,6 +148,7 @@ async function sendText(
         inputId: envelope.commandId,
         intent,
         requireQueue: true,
+        ...(payload.visionBridge ? { visionBridge: payload.visionBridge } : {}),
         ...(attachments ? { attachments } : {}),
         toolDisallowlist: payload.toolDisallowlist,
       });
@@ -262,6 +263,7 @@ async function sendText(
       ...(payload.modelExecution
         ? { modelExecution: createModelExecutionContext(payload.modelExecution) }
         : {}),
+      ...(payload.visionBridge ? { visionBridge: payload.visionBridge } : {}),
       ...(attachments ? { attachments } : {}),
       // promotion lease 本身属于 Core busy authority；若不声明 requireIdle，
       // 抢占完成后的 startNow 会先落 deferred queue，待 lease 释放后再被自动 drain。

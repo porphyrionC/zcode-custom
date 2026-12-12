@@ -1,5 +1,9 @@
 import { resolveExecutionState, type ModelSelection } from "@zcode/shared";
-import { submissionModeSchema, type SubmissionMode } from "@zcode/shared/zcode-protocol-v4";
+import {
+  submissionModeSchema,
+  type SubmissionMode,
+  type VisionBridgeMode,
+} from "@zcode/shared/zcode-protocol-v4";
 import type { ModelSelectionView } from "@zcode/services";
 import { validateModelSelectionOptions } from "@zcode/provider";
 
@@ -7,6 +11,8 @@ export interface ComposerSubmissionConfig {
   modelSelection: ModelSelection;
   mode: SubmissionMode;
   planEnabled: boolean;
+  /** 图片视觉桥接模式；随本次 Submission 下发，不写入 Session 持久配置。 */
+  visionBridge: VisionBridgeMode;
 }
 
 /** 在点击提交的瞬间，把 Composer 意图冻结成本次 Submission 的执行配置。 */
@@ -16,6 +22,7 @@ export function createComposerSubmissionConfig(
     | null
     | undefined,
   view: ModelSelectionView | null,
+  visionBridge: VisionBridgeMode = "auto",
 ): ComposerSubmissionConfig | null {
   // 只读子会话和未挂载 Composer 的 SessionPane 不提供草稿；这类场景没有可提交配置，
   // 不能因为渲染提交门禁而读取 undefined 并让整个会话区域崩溃。
@@ -35,6 +42,7 @@ export function createComposerSubmissionConfig(
   return Object.freeze({
     mode: mode.data === "plan" ? "build" : mode.data,
     planEnabled: resolveExecutionState(composer).planEnabled,
+    visionBridge,
     modelSelection: Object.freeze({
       providerId: selection.providerId,
       modelId: selection.modelId,

@@ -5,6 +5,7 @@ import {
   buildSessionMemoCompactInstructions,
   buildSessionMemoCurationPrompt,
   parseSessionMemoCurationReport,
+  trimEntriesForCuration,
   trimHistoryBeforeUnresolvedToolCall,
 } from "../src/runtime/helpers/session-memo-curator.js";
 import { buildPostCompactMemoIndexReminderEntry } from "../src/runtime/helpers/compact-post-reminders.js";
@@ -48,6 +49,29 @@ describe("session memo curation", () => {
     expect(raw.keepInSummary).toEqual(["only"]);
   });
 
+  it("normalizes common curator evidence type aliases", () => {
+    const report = parseSessionMemoCurationReport(
+      JSON.stringify({
+        memos: [
+          {
+            title: "T",
+            description: "D",
+            evidence: [
+              { type: "user_message", text: "user said X" },
+              { type: "file_path", path: "src/a.ts", line: "10-12" },
+              "raw note",
+            ],
+          },
+        ],
+      }),
+    );
+    expect(report.memos[0]?.evidence).toEqual([
+      { type: "user", note: "user said X" },
+      { type: "file", path: "src/a.ts", lines: "10-12" },
+      { type: "other", note: "raw note" },
+    ]);
+  });
+
   it("rejects a curator response without a JSON object", () => {
     expect(() => parseSessionMemoCurationReport("Nothing to save.")).toThrow(
       /no JSON object/i,
@@ -63,6 +87,45 @@ describe("session memo curation", () => {
     expect(prompt).toContain("expectedVersion");
     expect(prompt).toContain("Do not record");
     expect(prompt).toContain("<memo_curation>");
+  });
+
+  it("adds enhanced compaction focus to the curator prompt", () => {
+    const prompt = buildSessionMemoCurationPrompt({
+      existing: [],
+      focus: "enhanced_compact",
+      reason: "user requested",
+    });
+    expect(prompt).toContain("Enhanced compaction focus");
+    expect(prompt).toContain("next concrete step");
+    expect(prompt).toContain("record it");
+  });
+
+  it("bounds curator input while keeping the original task and recent context", () => {
+    const entries: RuntimeMessageEntry[] = [
+      { message: { role: "user", content: "original task" } },
+      ...Array.from({ length: 20 }, (_, index) => ({
+        message: {
+          role: "assistant" as const,
+          content: `step ${index} ${"x".repeat(4_000)}`,
+        },
+      })),
+    ];
+    const trimmed = trimEntriesForCuration(entries, 2_000);
+    expect(trimmed.length).toBeLessThan(entries.length);
+    expect(trimmed[0]).toBe(entries[0]);
+    expect(trimmed.at(-1)).toBe(entries.at(-1));
+  });
+
+  it("marks the post-compact memo index when compaction was enhanced", async () => {
+    const store = {
+      readSessionMemos: async () => [memoFixture()],
+    } as unknown as SessionStorePort;
+    const entry = await buildPostCompactMemoIndexReminderEntry(store, "s1" as SessionId, {
+      enhanced: true,
+    });
+    const serialized = JSON.stringify(entry);
+    expect(serialized).toContain("Enhanced compaction");
+    expect(serialized).toContain("MemoSearch/MemoRead");
   });
 
   it("turns curation notes into compact instructions", () => {

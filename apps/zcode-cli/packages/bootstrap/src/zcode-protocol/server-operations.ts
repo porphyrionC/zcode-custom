@@ -3707,6 +3707,7 @@ function isZCodeSessionMode(
     value === "plan" ||
     value === "build" ||
     value === "edit" ||
+    value === "managed" ||
     value === "yolo" ||
     value === "guarded" ||
     value === "auto"

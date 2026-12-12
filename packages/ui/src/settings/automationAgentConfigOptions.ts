@@ -46,7 +46,11 @@ export function buildAutomationModeOption(currentValue: string): ZCodeConfigOpti
     category: "mode",
     type: "select",
     currentValue,
-    options: getZCodeAgentModeSelectOptions(),
+    // 托管模式会为边界与不可逆操作弹出确认；无人值守的定时/闲时任务没人能应答，
+    // 因此只在交互会话里提供，自动化表单继续沿用原有模式。
+    options: getZCodeAgentModeSelectOptions().filter(
+      (option) => option.value !== "managed" || currentValue === "managed",
+    ),
   };
 }
 

@@ -6749,6 +6749,9 @@ const enUS: Record<string, string> = {
   "mode.acceptEdits": "Accept edits",
   "mode.label.glm.default": "Default",
   "mode.label.glm.build": "Ask before changes",
+  "mode.label.glm.managed": "Managed mode",
+  "mode.description.glm.managed":
+    "Run routine workspace actions automatically; block destructive actions and ask at boundaries.",
   "mode.label.glm.edit": "Edit automatically",
   "mode.label.glm.plan": "Plan mode",
   "mode.label.glm.guarded": "Autonomous mode",

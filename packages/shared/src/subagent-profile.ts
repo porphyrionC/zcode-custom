@@ -55,7 +55,7 @@ export const agentProfileSchema = z
       .enum(["red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"])
       .optional(),
     permissionMode: z
-      .enum(["acceptEdits", "auto", "bypassPermissions", "default", "dontAsk", "plan"])
+      .enum(["acceptEdits", "auto", "bypassPermissions", "default", "dontAsk", "managed", "plan"])
       .optional(),
     memory: z.enum(["user", "project", "local"]).optional(),
     maxTurns: z.number().int().positive().optional(),

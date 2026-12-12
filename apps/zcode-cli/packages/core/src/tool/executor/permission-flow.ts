@@ -101,6 +101,8 @@ export async function resolveToolPermission(
         prePlanMode: deps.sessionModePort?.getPrePlanMode(),
         // 草稿预批与实际工具输入共用已准备的 cwd，不能在合并 Guarded 时漏传。
         workingDirectory: context.workingDirectory,
+        // 托管模式的写围栏要用同一个工作区根，不能从 deps 重新取。
+        workspaceRoot: context.workspaceRoot,
       },
       resolveRuntimePermissionCapability(entry, executionInput, context),
       projectRules,
@@ -212,8 +214,13 @@ export async function resolveToolPermission(
       });
       hooksAvailable = false;
       let rewrite: PermissionResponseTransition | undefined;
-      // 非 guarded 保留已发布的 Hook/project/Memory 重判范围与授权语义。
-      if (mode !== "guarded" && outcome.source === "hook" && outcome.result.decision === "modify") {
+      // 非 guarded / managed 保留已发布的 Hook/project/Memory 重判范围与授权语义。
+      if (
+        mode !== "guarded" &&
+        mode !== "managed" &&
+        outcome.source === "hook" &&
+        outcome.result.decision === "modify"
+      ) {
         const normalized = preparePermissionInput(
           outcome.result.modifiedInput ?? executionInput,
           entry,
@@ -262,7 +269,9 @@ export async function resolveToolPermission(
       const coreError = isCoreError(error)
         ? error
         : createCoreError(
-            mode === "guarded" ? CoreErrorType.ToolExecutionFailed : CoreErrorType.PermissionDenied,
+            mode === "guarded" || mode === "managed"
+              ? CoreErrorType.ToolExecutionFailed
+              : CoreErrorType.PermissionDenied,
             "Permission request failed",
             {
               cause: error instanceof Error ? error : undefined,

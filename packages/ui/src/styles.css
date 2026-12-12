@@ -500,7 +500,7 @@ html[data-document-hidden] *::after {
   /* 页面底色纯白（原 #f8f8f8）：对话页等所有 bg-background 面统一为白色。 */
   --color-background: #ffffff;
   /* Windows/Web 外壳底色（侧边栏缝隙、面板外圈等可见面）：原 #ececee。 */
-  --color-background-win-alt: #f9fafb;
+  --color-background-win-alt: #f7f7f9;
   --color-background-alt: color-mix(in oklab, var(--color-background) 70%, transparent);
   --color-brand: #000000;
   --color-trajectory-user: #2563eb;

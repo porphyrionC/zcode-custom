@@ -45,8 +45,14 @@ export class V4GoalCompactRejectedError extends Error {
 // operation lock 的同步边界，不复制 queue 或 lifecycle 业务状态。
 const manualCompactControllers = new WeakSet<AbortController>();
 
+/** queue item 只保存文本；提升时按文本恢复“增强压缩”语义。 */
+export function isEnhancedCompactCommandText(text: string): boolean {
+  const trimmed = text.trim();
+  return trimmed === "/enhanced-compact" || trimmed.startsWith("/enhanced-compact ");
+}
+
 /**
- * compact：手动上下文压缩（v4 payload 为空对象，无 instructions 变体）。
+ * compact：手动上下文压缩（payload 可选 enhanced，无 instructions 变体）。
  *
  * barrier 语义：
  * 1. running/goal verifier/goal continuation/tool work → typed compact intent 入 FIFO。
@@ -58,6 +64,9 @@ async function compact(
   envelope: CommandEnvelope,
 ): Promise<CommandResult | undefined> {
   const record = requireRecord(host, envelope.sessionId);
+  const payload = envelope.payload as CommandPayloadMap["compact"];
+  const enhanced = payload.enhanced === true;
+  const compactText = enhanced ? "/enhanced-compact" : "/compact";
   const activeTurn = record.app.runtime.getActiveTurnInfo();
   const activeController = record.activeAbortController;
   if (
@@ -85,7 +94,7 @@ async function compact(
   if (busy || routingMode === "enqueue" || routingMode === "guide" || routingMode === "choice") {
     const intent = inputIntentMetadata(envelope, {
       requestedDelivery: "queue",
-      text: "/compact",
+      text: compactText,
     });
     const queueOptions = {
       commandKind: "compact" as const,
@@ -93,10 +102,10 @@ async function compact(
       intent,
       queryId: envelope.commandId as NonNullable<SteerTurnOptions["queryId"]>,
     };
-    if (await enqueueDeferredInputForBusyWork(record, "/compact", queueOptions)) {
+    if (await enqueueDeferredInputForBusyWork(record, compactText, queueOptions)) {
       return undefined;
     }
-    const queued = await record.app.steerTurn("/compact", {
+    const queued = await record.app.steerTurn(compactText, {
       ...queueOptions,
       delivery: "queue",
     });
@@ -113,7 +122,7 @@ async function compact(
     return undefined;
   }
 
-  await startManualCompact(host, record, envelope.commandId);
+  await startManualCompact(host, record, envelope.commandId, undefined, enhanced);
   return undefined;
 }
 
@@ -123,6 +132,7 @@ export async function startManualCompact(
   record: V4SessionRecordView,
   inputId: string,
   foregroundPromotionLeaseId?: string,
+  enhanced = false,
 ): Promise<void> {
   if (record.restoreWarning) {
     throw new V4GoalCompactRejectedError("restoreWarning", record.restoreWarning.message);
@@ -138,6 +148,7 @@ export async function startManualCompact(
   void runWithSessionResidencyFinalization(record, () =>
     runCompactTurnInBackground(host, record, {
       abortController,
+      enhanced,
       foregroundPromotionLeaseId,
       inputId,
     }),
@@ -151,6 +162,7 @@ async function runCompactTurnInBackground(
   record: V4SessionRecordView,
   params: {
     abortController: AbortController;
+    enhanced?: boolean;
     foregroundPromotionLeaseId?: string;
     inputId: string;
   },
@@ -164,7 +176,7 @@ async function runCompactTurnInBackground(
     workspacePath: record.workspace.workspacePath,
   });
   try {
-    await record.app.submitPrompt("/compact", {
+    await record.app.submitPrompt(params.enhanced ? "/enhanced-compact" : "/compact", {
       abortSignal: params.abortController.signal,
       inputId: params.inputId,
     });

@@ -17,23 +17,17 @@ export function PersonaOpeningPanel({
   if (!opening) return null;
 
   return (
-    <div className="flex h-full min-h-0 w-full items-center justify-center px-4 pb-6">
+    // 不用 transform/filter 入场动画和 blur 装饰层：卡片位于滚动容器内，长时间运行后
+    // Chromium 的合成层可能停在旧偏移，出现“卡片上半截被截断/内容错位”的残影。
+    // min-h-full 让卡片高于视口时由外层滚动，而不是在 flex 居中里向上下溢出被裁掉。
+    <div className="flex min-h-full w-full items-center justify-center px-4 py-6">
       <section
         aria-label={intl.formatMessage(
           { id: "chat.personaOpening.ariaLabel" },
           { name: persona.name },
         )}
-        className="animate-in fade-in slide-in-from-bottom-4 duration-500 relative w-full max-w-2xl overflow-hidden rounded-3xl border border-border/70 bg-[var(--color-card)] p-6 shadow-xl/10 sm:p-8"
+        className="relative w-full max-w-2xl rounded-3xl border border-border/70 bg-[var(--color-card)] p-6 shadow-xl/10 sm:p-8"
       >
-        {/* 柔光只做背景氛围，不参与命中测试，也不影响正文对比度。 */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -end-20 -top-20 size-56 rounded-full bg-primary/10 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 -start-16 size-48 rounded-full bg-[var(--color-accent)]/30 blur-3xl"
-        />
 
         <div className="relative flex items-start gap-4">
           <div className="relative shrink-0">

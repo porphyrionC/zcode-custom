@@ -14,7 +14,11 @@ import type {
 } from "../deps.js";
 import type { ActiveTurnSteeringState } from "../types.js";
 import type { ModelToolContract, SubagentRunOptions } from "@zcode/contracts";
-import type { DrainedPendingInputDiagnostics, ModelExecutionContext } from "../types.js";
+import type {
+  DrainedPendingInputDiagnostics,
+  ModelExecutionContext,
+  VisionBridgeMode,
+} from "../types.js";
 import type { TurnMachineImpl } from "../deps.js";
 import type { RuntimeMessageEntry } from "../../agent/message-history.js";
 
@@ -98,6 +102,8 @@ export interface RegularTurnLoopState {
   events: SessionEvent[];
   input: string;
   inputId?: string;
+  /** 本轮图片视觉桥接模式；随 loop 冻结，后续 model step 复用。 */
+  visionBridge?: VisionBridgeMode;
   modelResponse: string;
   /** 本轮固定使用的可调用模型；配置变化只影响以后创建的 Loop。 */
   model: Model;

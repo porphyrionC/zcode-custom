@@ -29,24 +29,41 @@ import type { ModelSelection } from "../model/model.js";
 // Collaboration Mode and Risk Level
 // -----------------------------------------------
 
-export type CollaborationMode = "plan" | "build" | "edit" | "yolo" | "guarded" | "auto";
+export type CollaborationMode =
+  | "plan"
+  | "build"
+  | "edit"
+  | "managed"
+  | "yolo"
+  | "guarded"
+  | "auto";
 
-/** 父 guarded 只收紧内部 YOLO 派生；显式的其它子模式保留各自策略。 */
+/**
+ * 父 guarded / managed 只收紧内部 YOLO 派生；显式的其它子模式保留各自策略。
+ * managed 与 guarded 同构：子代理不得用默认 YOLO 绕过父会话的边界。
+ */
 export function inheritPermissionMode<T extends CollaborationMode | undefined>(
   parent: CollaborationMode | undefined,
   resolved: T,
-): T | "guarded" {
-  return parent === "guarded" && resolved === "yolo" ? "guarded" : resolved;
+): T | "guarded" | "managed" {
+  if (resolved !== "yolo") return resolved;
+  if (parent === "guarded") return "guarded";
+  if (parent === "managed") return "managed";
+  return resolved;
 }
 
 /**
  * 从严到宽，按各模式的默认策略排列；auto 尚未实现，不参与比较。
- * 例外：guarded 的危险命令审批先于 allow 规则，配置 allow 规则时 build/edit 可能放行 guarded 会询问的命令。
+ * managed 位于 edit 与 guarded 之间：比 edit 多放行工作区写入与安全开发命令，
+ * 比 guarded 多出工作区边界与不可逆命令的拦截。
+ * 例外：guarded / managed 的危险命令审批先于 allow 规则，配置 allow 规则时
+ * build/edit 可能放行它们会询问的命令。
  */
 const PERMISSION_MODE_STRICTNESS: readonly CollaborationMode[] = [
   "plan",
   "build",
   "edit",
+  "managed",
   "guarded",
   "yolo",
 ];
@@ -400,7 +417,7 @@ export interface TurnInputIntentMetadata {
   /** Admission 时固定；Queue/Guide 后续不得重新读取 Composer 或 Session 最新选择。 */
   modelSelection?: ModelSelection;
   /** 与本次用户 Submission 一起固定的协作模式。 */
-  mode?: "build" | "edit" | "plan" | "yolo" | "guarded";
+  mode?: "build" | "edit" | "managed" | "plan" | "yolo" | "guarded";
   admissionSeq: number;
   admittedAt: number;
   requestedDelivery: "auto" | "startNow" | "queue" | "guide";

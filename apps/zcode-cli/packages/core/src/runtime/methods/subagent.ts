@@ -598,6 +598,8 @@ function resolveSubagentPermissionMode(
       return applyDeclared("edit");
     case "auto":
       return applyDeclared("auto");
+    case "managed":
+      return applyDeclared("managed");
     case "plan":
       return applyDeclared("plan");
     case "default":

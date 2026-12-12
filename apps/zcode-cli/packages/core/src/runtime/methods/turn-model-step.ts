@@ -259,6 +259,7 @@ async function runModelBackedTurnStepImpl(
       latestRealUserMessageIndex: options.latestRealUserMessageIndex,
       messages: options.messages,
       sourceEntries: options.sourceEntries,
+      visionBridge: state.visionBridge,
       model,
       onStreamSnapshot: (snapshot) => {
         latestStreamSnapshot = snapshot;

@@ -14,6 +14,22 @@ export function parseCompactCommand(input: string): string | undefined | null {
   return null;
 }
 
+/**
+ * 增强压缩：与 /compact 相同的 instructions 语义，但 core 会先强制整理会话备忘录。
+ * 该文本只由 Host 生成（用户不可见），普通 /compact 不受影响。
+ */
+export function parseEnhancedCompactCommand(input: string): string | undefined | null {
+  const trimmed = input.trim();
+  if (trimmed === "/enhanced-compact") {
+    return undefined;
+  }
+  if (trimmed.startsWith("/enhanced-compact ")) {
+    const instructions = trimmed.slice("/enhanced-compact ".length).trim();
+    return instructions.length > 0 ? instructions : undefined;
+  }
+  return null;
+}
+
 export function parseRewindCommand(input: string): ParsedRewindCommand | null {
   const trimmed = input.trim();
   if (trimmed === "/fork") {

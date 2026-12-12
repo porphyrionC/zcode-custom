@@ -2,6 +2,9 @@
 // Permission Service - Permission checking and decision making
 // ============================================================
 
+import { realpathSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import {
   AMEND_WORKFLOW_TOOL_NAME,
   FILL_WORKFLOW_HOLE_TOOL_NAME,
@@ -45,10 +48,19 @@ export interface PermissionContext {
    * 可选：拿不到工作目录的调用方照常按其余规则判定，不会因此少一层确认。
    */
   workingDirectory?: string;
+  /**
+   * 会话工作区根。托管模式用它判定写目标是否越界；缺失时托管模式 fail closed
+   * （写文件退化为询问），不会因为拿不到根目录而少一层边界。
+   */
+  workspaceRoot?: string;
 }
 
 export interface PermissionToolCapability {
   userApprovalRule?: string;
+  /** 托管模式：命令策略判定为安全开发命令，允许自动执行。 */
+  autoApproved?: boolean;
+  /** 托管模式：确定性硬拒绝（系统级不可逆破坏），先于任何 allow 规则。 */
+  managedDeny?: { ruleId: string; reason: string };
   allowedInPlanMode?: boolean;
   alwaysAsk?: boolean;
   readOnly?: boolean;
@@ -116,6 +128,13 @@ export class PermissionService {
         : this.deny(context, capability, planModeTransition.ruleId, planModeTransition.reason);
     }
 
+    // 托管模式的确定性硬边界先于任何 allow 规则：系统级不可逆破坏不能被
+    // 「始终允许」或项目 allow 规则重新放开。
+    if (context.mode === "managed") {
+      const hardBoundary = this.checkManagedHardBoundary(context, capability);
+      if (hardBoundary) return hardBoundary;
+    }
+
     if (capability.requiresUserInteraction) {
       if (this.config.disallowedTools.has(context.toolName)) {
         return this.deny(
@@ -134,9 +153,13 @@ export class PermissionService {
       );
     }
 
-    // 独立 Plan 优先于 Guarded 的 YOLO 基础策略，审批不能解除 Plan 的执行限制。
+    // 独立 Plan 优先于 Guarded / Managed 的基础策略，审批不能解除 Plan 的执行限制。
     const planEnabled = context.planEnabled ?? context.mode === "plan";
-    if (!planEnabled && context.mode === "guarded" && toolCapability?.userApprovalRule) {
+    if (
+      !planEnabled &&
+      (context.mode === "guarded" || context.mode === "managed") &&
+      toolCapability?.userApprovalRule
+    ) {
       return this.guardedSingleUseAsk(context, capability, toolCapability.userApprovalRule);
     }
 
@@ -209,7 +232,10 @@ export class PermissionService {
       // 修复原因：上方 guarded 单次确认带 !planEnabled，开着 Plan 时被整个跳过，下方又补回 guarded
       // 放行；危险命令规则一旦匹配到能通过闸门的工具，guarded + Plan 就会免确认执行。
       // 闸门没拒绝时在这里补做单次确认，Plan 的拒绝仍优先。
-      if (context.mode === "guarded" && toolCapability?.userApprovalRule) {
+      if (
+        (context.mode === "guarded" || context.mode === "managed") &&
+        toolCapability?.userApprovalRule
+      ) {
         return this.guardedSingleUseAsk(context, capability, toolCapability.userApprovalRule);
       }
       if (planDecision) return planDecision;
@@ -221,6 +247,10 @@ export class PermissionService {
           "mode.yolo",
           "Yolo mode bypasses permission prompts",
         );
+      }
+      // 托管模式在 Plan 闸门放过后仍按自己的工作区/边界策略判定，不能整段直通。
+      if (context.mode === "managed") {
+        return this.checkManagedMode(context, capability);
       }
     }
 
@@ -272,6 +302,10 @@ export class PermissionService {
 
     if (context.mode === "edit") {
       return this.checkEditMode(context, capability);
+    }
+
+    if (context.mode === "managed") {
+      return this.checkManagedMode(context, capability);
     }
 
     return this.checkBuildMode(context, capability);
@@ -601,6 +635,254 @@ export class PermissionService {
     );
   }
 
+  /** 托管模式的硬边界：确定性拒绝先于任何 allow 规则。 */
+  private checkManagedHardBoundary(
+    context: PermissionContext,
+    capability: ResolvedPermissionCapability,
+  ): PermissionDecisionResult | undefined {
+    if (!capability.managedDeny) return undefined;
+    return this.deny(
+      context,
+      capability,
+      capability.managedDeny.ruleId,
+      capability.managedDeny.reason,
+    );
+  }
+
+  /**
+   * 托管模式：工作区与临时目录内自动，越界/敏感路径单次确认，其余有副作用动作询问。
+   * 只读网络工具（WebFetch/WebSearch）默认放行；Plan 闸门已在上游处理。
+   */
+  private checkManagedMode(
+    context: PermissionContext,
+    capability: ResolvedPermissionCapability,
+  ): PermissionDecisionResult {
+    // 读取密钥/凭据类文件需要单次确认：托管模式默认放行只读与 WebFetch，
+    // 不拦住读取就会形成「读 .env → 经只读网络工具外传」的链路。
+    const sensitiveRead = this.managedSensitiveReadPath(context);
+    if (sensitiveRead) {
+      return this.managedSingleUseAsk(
+        context,
+        capability,
+        "mode.managed.sensitiveRead",
+        `Reading sensitive credentials (${sensitiveRead}) requires approval for this execution only`,
+      );
+    }
+
+    if (capability.readOnly && !capability.destructive && !capability.requiresUserInteraction) {
+      if (
+        !capability.needsApproval ||
+        context.toolName === "WebFetch" ||
+        context.toolName === "WebSearch"
+      ) {
+        return this.allow(
+          context,
+          capability,
+          "mode.managed.readOnly",
+          "Managed mode allows read-only tools and network reads",
+        );
+      }
+    }
+
+    if (
+      capability.sideEffectScope === "session" &&
+      capability.riskLevel === "low" &&
+      !capability.destructive &&
+      !capability.needsApproval
+    ) {
+      return this.allow(
+        context,
+        capability,
+        "mode.managed.sessionState",
+        "Managed mode allows low-risk session-local state updates",
+      );
+    }
+
+    if (
+      capability.permissionName === "edit" &&
+      capability.sideEffectScope === "workspace" &&
+      !capability.destructive
+    ) {
+      const verdict = this.classifyManagedEditTargets(context);
+      if (verdict === "inside") {
+        return this.allow(
+          context,
+          capability,
+          "mode.managed.workspaceWrite",
+          "Managed mode allows writes inside the workspace or the system temp directory",
+        );
+      }
+      if (verdict === "outside") {
+        return this.managedSingleUseAsk(
+          context,
+          capability,
+          "mode.managed.outsideWorkspace",
+          "Write target is outside the workspace and the system temp directory; approval is valid for this execution only",
+        );
+      }
+      if (verdict === "sensitive") {
+        return this.managedSingleUseAsk(
+          context,
+          capability,
+          "mode.managed.sensitivePath",
+          "Write target is a sensitive path; approval is valid for this execution only",
+        );
+      }
+      // 路径无法确定时落到普通询问：不能用「不知道」换取自动放行。
+    }
+
+    if (capability.autoApproved) {
+      return this.allow(
+        context,
+        capability,
+        "mode.managed.safeCommand",
+        "Managed mode auto-approves routine development commands",
+      );
+    }
+
+    return this.ask(
+      context,
+      capability,
+      "mode.managed.requiresApproval",
+      "Managed mode requires approval for this action",
+    );
+  }
+
+  /** 托管模式的单次确认：与 Guarded 的危险命令一样，不提供「始终允许」。 */
+  private managedSingleUseAsk(
+    context: PermissionContext,
+    capability: ResolvedPermissionCapability,
+    ruleId: string,
+    reason: string,
+  ): PermissionDecisionResult {
+    return { ...this.ask(context, capability, ruleId, reason), approvalMode: "user-once" };
+  }
+
+  private classifyManagedEditTargets(
+    context: PermissionContext,
+  ): "inside" | "outside" | "sensitive" | "unknown" {
+    const paths = this.managedEditPaths(context);
+    const workspaceRoot = context.workspaceRoot;
+    const workingDirectory = context.workingDirectory;
+    if (!paths || !workspaceRoot || !workingDirectory) return "unknown";
+
+    let sawOutside = false;
+    for (const path of paths) {
+      const target = isAbsolute(path) ? resolve(path) : resolve(workingDirectory, path);
+      const canonical = this.canonicalManagedPath(target);
+      if (this.isSensitiveManagedPath(canonical)) return "sensitive";
+      if (!this.isInsideManagedWriteFence(canonical, workspaceRoot)) sawOutside = true;
+    }
+    return sawOutside ? "outside" : "inside";
+  }
+
+  /** 只读工具读取敏感文件时返回该路径；目录检索不在此列。 */
+  private managedSensitiveReadPath(context: PermissionContext): string | undefined {
+    if (!["Read", "Grep", "Glob"].includes(context.toolName)) return undefined;
+    const input = context.input;
+    if (!input || typeof input !== "object") return undefined;
+    const record = input as Record<string, unknown>;
+    const rawPath = record.file_path ?? record.path;
+    if (typeof rawPath !== "string" || rawPath.length === 0) return undefined;
+    const target = isAbsolute(rawPath)
+      ? resolve(rawPath)
+      : context.workingDirectory
+        ? resolve(context.workingDirectory, rawPath)
+        : rawPath;
+    return this.isSensitiveManagedPath(target) ? rawPath : undefined;
+  }
+
+  /** 写工具的落点：Write/Edit 的 file_path；ApplyPatch 的补丁头路径。 */
+  private managedEditPaths(context: PermissionContext): string[] | undefined {
+    const input = context.input;
+    if (!input || typeof input !== "object") return undefined;
+    const record = input as Record<string, unknown>;
+
+    if (
+      context.toolName === "Write" ||
+      context.toolName === "Edit" ||
+      context.toolName === "NotebookEdit"
+    ) {
+      const filePath = record.file_path ?? record.notebook_path;
+      return typeof filePath === "string" && filePath.length > 0 ? [filePath] : undefined;
+    }
+
+    if (context.toolName === "ApplyPatch") {
+      const patchText = record.patch_text;
+      if (typeof patchText !== "string") return undefined;
+      const paths: string[] = [];
+      for (const pattern of [
+        /^\*\*\* (?:Update|Add|Delete) File:\s*(.+)$/gm,
+        /^\*\*\* Move to:\s*(.+)$/gm,
+      ]) {
+        for (const match of patchText.matchAll(pattern)) {
+          const value = match[1]?.trim();
+          if (value) paths.push(value);
+        }
+      }
+      return paths.length > 0 ? paths : undefined;
+    }
+
+    const direct = record.file_path ?? record.path;
+    return typeof direct === "string" && direct.length > 0 ? [direct] : undefined;
+  }
+
+  private isInsideManagedWriteFence(target: string, workspaceRoot: string): boolean {
+    const canonicalTarget = this.canonicalManagedPath(target);
+    return (
+      this.isPathInside(canonicalTarget, this.canonicalManagedPath(resolve(workspaceRoot))) ||
+      this.isPathInside(canonicalTarget, this.canonicalManagedPath(resolve(tmpdir())))
+    );
+  }
+
+  /**
+   * 解析符号链接/junction 后再判边界：工作区内的链接指向外部仓库时，
+   * 词法路径看起来仍在工作区内（Claude Code #103413 的真实事故）。
+   * 目标不存在时归一化父目录再拼回；解析失败回退到词法绝对路径。
+   */
+  private canonicalManagedPath(target: string): string {
+    try {
+      return realpathSync.native(target);
+    } catch {
+      try {
+        return join(realpathSync.native(dirname(target)), basename(target));
+      } catch {
+        return resolve(target);
+      }
+    }
+  }
+
+  private isPathInside(target: string, root: string): boolean {
+    const rel = relative(root, target);
+    return rel === "" || (!isAbsolute(rel) && rel !== ".." && !rel.startsWith(`..${sep}`));
+  }
+
+  /** 即使落在工作区内也要单次确认的敏感落点。 */
+  private isSensitiveManagedPath(target: string): boolean {
+    const segments = target.replaceAll("\\", "/").toLowerCase().split("/").filter(Boolean);
+    if (segments.some((segment) => [".git", ".ssh", ".aws", ".gnupg"].includes(segment))) {
+      return true;
+    }
+
+    const base = segments.at(-1) ?? "";
+    // 模板文件不含真实凭据，读取/写入都不该被拦。
+    if ([".env.sample", ".env.example", ".env.template", ".env.dist"].includes(base)) {
+      return false;
+    }
+    if (base === ".env" || base.startsWith(".env.")) return true;
+    if ([".npmrc", ".netrc", ".pypirc", "credentials"].includes(base)) return true;
+    if (/^id_(rsa|dsa|ecdsa|ed25519)(\.pub)?$/.test(base)) return true;
+    if (/\.(pem|key|p12|pfx|keystore|jks)$/.test(base)) return true;
+
+    // 项目级 harness 配置与 hooks 能改变后续执行/权限行为，必须单次确认。
+    for (let index = 0; index < segments.length - 1; index += 1) {
+      if (segments[index] !== ".zcode") continue;
+      const next = segments[index + 1] ?? "";
+      if (next === "config.json" || next.startsWith("hook")) return true;
+    }
+    return false;
+  }
+
   private checkEditMode(
     context: PermissionContext,
     capability: ResolvedPermissionCapability,
@@ -690,6 +972,8 @@ export class PermissionService {
         toolCapability?.permission?.needsApproval ??
         toolCapability?.needsApproval ??
         !this.isReadOnlyTool(context.toolName),
+      autoApproved: toolCapability?.autoApproved ?? false,
+      managedDeny: toolCapability?.managedDeny,
       permissionCapabilityGroup: toolCapability?.permissionCapabilityGroup,
       permissionName: toolCapability?.permission?.permission,
     };
@@ -752,6 +1036,8 @@ interface ResolvedPermissionCapability {
   sideEffectScope: ModelToolSideEffectScope;
   riskLevel: RiskLevel;
   needsApproval: boolean;
+  autoApproved: boolean;
+  managedDeny?: { ruleId: string; reason: string };
   permissionCapabilityGroup?: PermissionCapabilityGroupType;
   permissionName?: string;
 }

@@ -17,6 +17,7 @@ import { requireRecord } from "../record-access.js";
 import type { V4CommandCoreHost } from "../types.js";
 import {
   applyGoalCommand,
+  isEnhancedCompactCommandText,
   parseGoalObjectiveFromCommandText,
   startManualCompact,
   V4GoalCompactRejectedError,
@@ -232,7 +233,13 @@ async function sendQueuedNow(
       throw new V4QueueItemReservedError(payload.queueItemId);
     }
     if (queueItem.kind === "compact") {
-      await startManualCompact(host, record, queueItem.sourceCommandId, foregroundPromotionLeaseId);
+      await startManualCompact(
+        host,
+        record,
+        queueItem.sourceCommandId,
+        foregroundPromotionLeaseId,
+        isEnhancedCompactCommandText(queueItem.text),
+      );
       leaseReleaseOwnedByBackground = true;
     } else if (queueItem.kind === "sendGoalCommand") {
       const intent = inputIntentMetadataFromQueueItem(queueItem, objective ?? queueItem.text);

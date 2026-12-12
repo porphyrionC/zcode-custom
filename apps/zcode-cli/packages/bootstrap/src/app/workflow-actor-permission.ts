@@ -19,6 +19,7 @@ export type WorkflowSubagentPermissionMode = Exclude<CollaborationMode, "plan">;
 const RECORDABLE_MODES: ReadonlySet<string> = new Set<WorkflowSubagentPermissionMode>([
   "build",
   "edit",
+  "managed",
   "yolo",
   "guarded",
   "auto",

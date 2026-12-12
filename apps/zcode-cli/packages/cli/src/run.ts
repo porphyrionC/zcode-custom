@@ -148,11 +148,12 @@ const normalizePromptMode = (value: string | undefined): CliPermissionMode | und
     mode === "plan" ||
     mode === "edit" ||
     mode === "yolo" ||
+    mode === "managed" ||
     mode === "guarded"
   )
     return mode;
   throw new Error(
-    `Unsupported --mode value: ${value}. Supported modes: build, edit, plan, yolo, guarded.`,
+    `Unsupported --mode value: ${value}. Supported modes: build, edit, managed, plan, yolo, guarded.`,
   );
 };
 

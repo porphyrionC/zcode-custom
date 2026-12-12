@@ -51,6 +51,7 @@ export async function executeManualCompact(
   abortSignal?: AbortSignal,
   inputId?: string,
   model?: Model,
+  options?: { enhancedMemo?: boolean },
 ): Promise<TurnResult> {
   const events: SessionEvent[] = [];
   const startedAt = Date.now();
@@ -93,6 +94,7 @@ export async function executeManualCompact(
           phase: CompactPhase.StandaloneTurn,
           ...(inputId ? { sourceCommandId: inputId } : {}),
           ...(model ? { model } : {}),
+          ...(options?.enhancedMemo ? { enhancedMemo: true } : {}),
         },
       );
       throwIfTurnAborted(abortSignal);
