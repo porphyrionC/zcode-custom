@@ -432,7 +432,7 @@
     "docs/knip/docs/src/styles/theme-light.css": "e2e85900fd43b5b563f56b9ce7e2a09f07d7420a78e80f0133efffeb8fce2aa0",
     "docs/knip/docs/src/util/post.ts": "2bc4d3c8ac6bb121c200d6bddd81627b64d5fbdbdc76850c2b0304c9a8c0c68b",
     "docs/knip/docs/tsconfig.json": "662b1f10a5e572b49a45669e4be9ee46c22f987dcf277c204948777b367df1cd",
-    "package.json": "3ec65252d03dd7c52253deaa6da4f38128de2fe7621bd272da84f449f8e87681",
+    "package.json": "d9188e4a0e1da44e3a068fa3548b5080b8f3a397ba8d1cd03d001dc480c3a252",
     "packages/client/package.json": "e76f441549130dc3e5e68072a36b6cb9044e19a6625f1e813f19a4def2b1b689",
     "packages/desktop/package.json": "56e37e91788cfdccb5cb7c2342396e8d845fcb27f969f7e3a09df04c9529646b",
     "packages/desktop/src/renderer/public/material-icons/3d.svg": "9527b849f0fba57ca7640e2717b3a19cb5f5e046712cbbd8b75d73af338c68fb",
@@ -1725,7 +1725,7 @@
     "packages/ui/src/components/ui/usePdfZoomOverlay.ts": "c8c91b003ce2fded32c7a2369dc6eac43aa4b9dc9c830a0f5ceccb21d366b610",
     "packages/ui/src/components/ui/ZCodeAboutLogo.tsx": "b9d2ea0867948293f71ee92c682484824844aa836e55ebc75dcf4395504fc3e0",
     "packages/ui/src/lib/builtinSkillI18n.ts": "fbb44f7044214b70148f64dbafc1cea5ea550531e8084965ea978c5defc06deb",
-    "packages/ui/src/styles.css": "1d4b623951a6968456df8a956ae84f49941f7045ca6b14d2ba8300c02f8399b7",
+    "packages/ui/src/styles.css": "560cf278c3979b0ec4f6f2320fa89ec45e175157fe99719ccfeac1fc200bfa78",
     "packages/web/package.json": "0810e762bf1d6641d5f73ab642b81953e183e53fd963a1d405ffc65b206e5ce6",
     "packages/web/public/material-icons/3d.svg": "9527b849f0fba57ca7640e2717b3a19cb5f5e046712cbbd8b75d73af338c68fb",
     "packages/web/public/material-icons/abap.svg": "1335bd7eb9a0ed49deb622330d680c2e97731726a7a5eee8e4f46dc1e5db4de4",
@@ -18841,7 +18841,7 @@
         },
         {
           "file": "packages/ui/src/styles.css",
-          "sha256": "1d4b623951a6968456df8a956ae84f49941f7045ca6b14d2ba8300c02f8399b7"
+          "sha256": "560cf278c3979b0ec4f6f2320fa89ec45e175157fe99719ccfeac1fc200bfa78"
         }
       ]
     },
